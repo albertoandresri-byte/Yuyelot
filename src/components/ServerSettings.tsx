@@ -35,6 +35,40 @@ interface ServerSettingsProps {
 
 const JAVA_LOADERS: ModLoader[] = ['NeoForge', 'Fabric', 'Forge', 'Quilt', 'Vanilla'];
 
+type LauncherThemeId = 'yuyelight' | 'emerald' | 'nether' | 'glacial';
+
+const THEME_PRESETS: Array<{
+  id: LauncherThemeId;
+  name: string;
+  subtitle: string;
+  swatch: string;
+}> = [
+  {
+    id: 'yuyelight',
+    name: 'Yuyelight',
+    subtitle: 'Crepúsculo violeta y oro',
+    swatch: 'linear-gradient(135deg,#161121 45%,#e5c57f 100%)',
+  },
+  {
+    id: 'emerald',
+    name: 'Bosque Esmeralda',
+    subtitle: 'Musgo nocturno y jade',
+    swatch: 'linear-gradient(135deg,#10211a 45%,#5eead4 100%)',
+  },
+  {
+    id: 'nether',
+    name: 'Forja Nether',
+    subtitle: 'Obsidiana y brasas ámbar',
+    swatch: 'linear-gradient(135deg,#241211 45%,#fb923c 100%)',
+  },
+  {
+    id: 'glacial',
+    name: 'Hielo Glacial',
+    subtitle: 'Noche ártica y cristal',
+    swatch: 'linear-gradient(135deg,#101d2e 45%,#7dd3fc 100%)',
+  },
+];
+
 export function ServerSettings({
   config,
   addons,
@@ -50,11 +84,33 @@ export function ServerSettings({
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [lastUpdateCheckAt, setLastUpdateCheckAt] = useState<string | null>(null);
+  const [activeTheme, setActiveTheme] = useState<LauncherThemeId>(() => {
+    try {
+      const saved = window.localStorage.getItem('yuyelight_theme') as LauncherThemeId | null;
+      return saved && THEME_PRESETS.some((t) => t.id === saved) ? saved : 'yuyelight';
+    } catch {
+      return 'yuyelight';
+    }
+  });
   const [updateCheckStatus, setUpdateCheckStatus] = useState<string>(
-    'Yuyelight v1.2.0 configurado con albertoandresri-byte/yuyelot (canal stable) y modpack-manifest.json oficial.'
+    `Yuyelight v${config.launcherVersion || '1.2.2'} configurado con albertoandresri-byte/yuyelot (canal stable) y modpack-manifest.json oficial.`
   );
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSelectTheme = (themeId: LauncherThemeId) => {
+    setActiveTheme(themeId);
+    if (themeId === 'yuyelight') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', themeId);
+    }
+    try {
+      window.localStorage.setItem('yuyelight_theme', themeId);
+    } catch {
+      // ignore storage quota errors
+    }
+  };
 
   const handleCheckUpdates = async () => {
     setCheckingUpdates(true);
@@ -243,6 +299,47 @@ export function ServerSettings({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left: Server & Memory Settings */}
         <section className="xl:col-span-7 rounded-2xl border border-white/[0.08] bg-[#161121] p-6 sm:p-7 space-y-6">
+          {/* Theme Switcher (v1.2.2) */}
+          <div className="space-y-3 border-b border-white/[0.07] pb-6">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-[#FAF6EE]">Tema visual del lanzador</h2>
+                <p className="text-xs text-[#9D90B2]">
+                  Cambia la paleta de colores al instante y guárdala entre reinicios.
+                </p>
+              </div>
+              <span className="font-mono text-xs text-[#E5C57F]">
+                {THEME_PRESETS.find((t) => t.id === activeTheme)?.name}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {THEME_PRESETS.map((theme) => {
+                const selected = activeTheme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => handleSelectTheme(theme.id)}
+                    className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer ${
+                      selected
+                        ? 'border-[#E5C57F] bg-[#231B33]'
+                        : 'border-white/[0.08] bg-[#0F0C16] hover:border-[#E5C57F]/40'
+                    }`}
+                  >
+                    <span
+                      className="h-7 w-7 rounded-lg border border-white/20 shrink-0"
+                      style={{ background: theme.swatch }}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#FAF6EE]">{theme.name}</div>
+                      <div className="text-[11px] text-[#9D90B2] truncate">{theme.subtitle}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* RAM Allocation Slider */}
           <div className="space-y-3 border-b border-white/[0.07] pb-6">
             <div className="flex items-center justify-between gap-4">

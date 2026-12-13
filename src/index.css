@@ -13,6 +13,18 @@
     color: #f5f0e6;
     color-scheme: dark;
   }
+  html[data-theme="emerald"] {
+    background-color: #08120e;
+    filter: hue-rotate(-118deg) saturate(1.08);
+  }
+  html[data-theme="nether"] {
+    background-color: #160a0a;
+    filter: hue-rotate(-28deg) saturate(1.18);
+  }
+  html[data-theme="glacial"] {
+    background-color: #080f18;
+    filter: hue-rotate(152deg) saturate(1.06);
+  }
 }
 
 .font-editorial {

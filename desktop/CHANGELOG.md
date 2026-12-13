@@ -1,5 +1,15 @@
 # Changelog — Yuyelight Launcher
 
+## [1.2.2] - 2026-12-13
+### Selector de Temas Visuales en Ajustes
+- Nuevo selector de **4 temas visuales** en Ajustes con aplicación instantánea y guardado persistente entre reinicios y actualizaciones:
+  - **Yuyelight** (Crepúsculo violeta y oro cálido — tema predeterminado original).
+  - **Bosque Esmeralda** (Musgo nocturno y acentos esmeralda).
+  - **Forja Nether** (Obsidiana volcánica y brasas ámbar).
+  - **Hielo Glacial** (Noche ártica y cristal celeste).
+- Publicación automática en GitHub Releases desde Actions (promoción directa sin quedarse en borrador).
+- Conservación íntegra de los **26 mods oficiales** de Homestead Colonies (`packVersion 1.0.0`), mundos, configuraciones y sesión Microsoft cifrada.
+
 ## [1.2.1] - 2026-12-13
 ### Motor Oficial de Addons (Modrinth v2 + CurseForge v1) y Descargas Seguras
 - Reemplazadas todas las URLs CDN estáticas del catálogo de addons por resolución en vivo contra **Modrinth API v2** (filtrado estricto por Minecraft `1.21.1` + `NeoForge`) y **CurseForge API v1** (`GET /v1/mods/{modId}/files/{fileId}/download-url` mediante `x-api-key` en servidor/entorno).

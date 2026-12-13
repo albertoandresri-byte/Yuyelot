@@ -15,9 +15,9 @@ on:
           - stable
           - beta
       publish_release:
-        description: 'Publicar en GitHub Releases (desmarcar para compilar y probar antes en Windows)'
+        description: 'Publicar en GitHub Releases (desmarcar solo si quieres compilar sin publicar)'
         required: true
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -105,6 +105,35 @@ jobs:
           if (-not (Test-Path "dist/latest.yml") -and -not (Test-Path "dist/beta.yml")) {
             throw "No se generó latest.yml ni beta.yml para electron-updater."
           }
+
+      - name: Ensure GitHub Release is published (never stuck in Draft)
+        if: steps.meta.outputs.should_publish == 'true'
+        working-directory: ${{ steps.meta.outputs.app_dir }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $tag = "v$($pkg.version)"
+          $isBeta = "${{ steps.meta.outputs.channel }}" -eq "beta"
+          $assets = @(Get-ChildItem -Path "dist*" -Include *.exe,*.yml,*.blockmap -File | ForEach-Object { $_.FullName })
+          if ($assets.Count -eq 0) { throw "No se encontraron archivos (.exe, .yml, .blockmap) en dist/." }
+          $existing = gh release view $tag --json isDraft,tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+            if ($isBeta) {
+              gh release edit $tag --draft=false --prerelease
+            } else {
+              gh release edit $tag --draft=false --latest
+            }
+          } else {
+            if ($isBeta) {
+              gh release create $tag @assets --title "Yuyelight Launcher $tag" --generate-notes --prerelease
+            } else {
+              gh release create $tag @assets --title "Yuyelight Launcher $tag" --generate-notes --latest
+            }
+          }
+          Write-Host "Release $tag publicada y visible para electron-updater."
 
       - name: Upload Windows artifacts for verification
         uses: actions/upload-artifact@v4

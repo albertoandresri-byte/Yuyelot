@@ -3,7 +3,7 @@ import type { AddonEntry, ServerConfig } from '../types/launcher';
 export const HOMESTEAD_SERVER_CONFIG: ServerConfig = {
   serverName: 'Yuyelight',
   tagline:
-    'Descarga Yuyelight Launcher 1.2.1 con autoactualización, motor oficial Modrinth/CurseForge, los 26 mods exactos de Homestead Colonies (NeoForge 21.1.268) y conexión directa a srv2270762.hstgr.cloud:25565.',
+    'Descarga Yuyelight Launcher 1.2.2 con selector de temas, autoactualización, los 26 mods exactos de Homestead Colonies (NeoForge 21.1.268) y conexión directa a srv2270762.hstgr.cloud:25565.',
   serverIp: 'srv2270762.hstgr.cloud',
   serverPort: '25565',
   edition: 'java',
@@ -12,7 +12,7 @@ export const HOMESTEAD_SERVER_CONFIG: ServerConfig = {
   loaderVersion: '21.1.268',
   recommendedRamGb: 4,
   discordUrl: '',
-  launcherVersion: '1.2.1',
+  launcherVersion: '1.2.2',
   packVersion: '1.0.0',
   updateChannel: 'stable',
   autoUpdateEnabled: true,

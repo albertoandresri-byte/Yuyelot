@@ -322,7 +322,9 @@ function loadPrefs() {
     modpackManifestUrl:
       UPDATER_FILE_CONFIG.modpackManifestUrl ||
       'https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json',
+    theme: 'yuyelight',
   };
+  const VALID_THEMES = new Set(['yuyelight', 'emerald', 'nether', 'glacial']);
   try {
     if (fs.existsSync(PREFS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8'));
@@ -345,6 +347,7 @@ function loadPrefs() {
           typeof parsed.modpackManifestUrl === 'string' && parsed.modpackManifestUrl.trim()
             ? parsed.modpackManifestUrl.trim()
             : defaults.modpackManifestUrl,
+        theme: typeof parsed.theme === 'string' && VALID_THEMES.has(parsed.theme) ? parsed.theme : defaults.theme,
       };
     }
   } catch {
@@ -355,6 +358,7 @@ function loadPrefs() {
 
 function savePrefs(patch) {
   ensureDir(BASE_DATA_DIR);
+  const VALID_THEMES = new Set(['yuyelight', 'emerald', 'nether', 'glacial']);
   const current = loadPrefs();
   const merged = {
     ramGb: Math.max(2, Math.min(16, Number(patch && patch.ramGb != null ? patch.ramGb : current.ramGb) || 4)),
@@ -375,6 +379,10 @@ function savePrefs(patch) {
       patch && typeof patch.modpackManifestUrl === 'string'
         ? patch.modpackManifestUrl.trim()
         : current.modpackManifestUrl,
+    theme:
+      patch && typeof patch.theme === 'string' && VALID_THEMES.has(patch.theme)
+        ? patch.theme
+        : current.theme || 'yuyelight',
   };
   fs.writeFileSync(PREFS_FILE, JSON.stringify(merged, null, 2), 'utf8');
   return merged;

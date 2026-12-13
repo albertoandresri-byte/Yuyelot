@@ -1,7 +1,7 @@
 {
   "name": "yuyelight-yuyelight",
   "productName": "Yuyelight Launcher",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Lanzador oficial de Yuyelight (srv2270762.hstgr.cloud:25565) · Minecraft 1.21.1 · NeoForge 21.1.268",
   "main": "electron/main.cjs",
   "scripts": {

@@ -453,7 +453,9 @@ function loadPrefs() {
     modpackManifestUrl:
       UPDATER_FILE_CONFIG.modpackManifestUrl ||
       'https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json',
+    theme: 'yuyelight',
   };
+  const VALID_THEMES = new Set(['yuyelight', 'emerald', 'nether', 'glacial']);
   try {
     if (fs.existsSync(PREFS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8'));
@@ -476,6 +478,7 @@ function loadPrefs() {
           typeof parsed.modpackManifestUrl === 'string' && parsed.modpackManifestUrl.trim()
             ? parsed.modpackManifestUrl.trim()
             : defaults.modpackManifestUrl,
+        theme: typeof parsed.theme === 'string' && VALID_THEMES.has(parsed.theme) ? parsed.theme : defaults.theme,
       };
     }
   } catch {
@@ -486,6 +489,7 @@ function loadPrefs() {
 
 function savePrefs(patch) {
   ensureDir(BASE_DATA_DIR);
+  const VALID_THEMES = new Set(['yuyelight', 'emerald', 'nether', 'glacial']);
   const current = loadPrefs();
   const merged = {
     ramGb: Math.max(2, Math.min(16, Number(patch && patch.ramGb != null ? patch.ramGb : current.ramGb) || 4)),
@@ -506,6 +510,10 @@ function savePrefs(patch) {
       patch && typeof patch.modpackManifestUrl === 'string'
         ? patch.modpackManifestUrl.trim()
         : current.modpackManifestUrl,
+    theme:
+      patch && typeof patch.theme === 'string' && VALID_THEMES.has(patch.theme)
+        ? patch.theme
+        : current.theme || 'yuyelight',
   };
   fs.writeFileSync(PREFS_FILE, JSON.stringify(merged, null, 2), 'utf8');
   return merged;
@@ -2098,13 +2106,79 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
   <style>
     :root {
       --bg: #0f0c16;
+      --titlebar: #0c0913;
       --rail: #130e1c;
+      --dock: #140f1e;
       --card: #161121;
       --card-hi: #231b33;
+      --ghost-bg: #1f182e;
+      --ghost-hi: #2b2140;
       --gold: #e5c57f;
+      --gold-border: rgba(229, 197, 127, 0.32);
+      --gold-glow: rgba(229, 197, 127, 0.5);
+      --btn-grad: linear-gradient(135deg, #f3dfad 0%, #dfc078 52%, #c99f51 100%);
+      --btn-ink: #171122;
+      --kicker: #c8b899;
       --ivory: #faf6ee;
       --muted: #9d90b2;
       --border: rgba(255, 255, 255, 0.08);
+    }
+    :root[data-theme="emerald"] {
+      --bg: #08120e;
+      --titlebar: #060e0b;
+      --rail: #0b1813;
+      --dock: #0d1c16;
+      --card: #10211a;
+      --card-hi: #183228;
+      --ghost-bg: #142a21;
+      --ghost-hi: #1d3c2f;
+      --gold: #5eead4;
+      --gold-border: rgba(94, 234, 212, 0.34);
+      --gold-glow: rgba(52, 211, 153, 0.45);
+      --btn-grad: linear-gradient(135deg, #99f6e4 0%, #34d399 52%, #059669 100%);
+      --btn-ink: #052016;
+      --kicker: #86efac;
+      --ivory: #f0fdf8;
+      --muted: #8cb5a6;
+      --border: rgba(167, 243, 208, 0.11);
+    }
+    :root[data-theme="nether"] {
+      --bg: #160a0a;
+      --titlebar: #110707;
+      --rail: #1c0d0d;
+      --dock: #1e0f0e;
+      --card: #241211;
+      --card-hi: #361b18;
+      --ghost-bg: #2e1614;
+      --ghost-hi: #42201d;
+      --gold: #fb923c;
+      --gold-border: rgba(251, 146, 60, 0.36);
+      --gold-glow: rgba(249, 115, 22, 0.5);
+      --btn-grad: linear-gradient(135deg, #fed7aa 0%, #fb923c 52%, #ea580c 100%);
+      --btn-ink: #220a04;
+      --kicker: #fdba74;
+      --ivory: #fff7ed;
+      --muted: #c29b91;
+      --border: rgba(254, 215, 170, 0.11);
+    }
+    :root[data-theme="glacial"] {
+      --bg: #080f18;
+      --titlebar: #060b12;
+      --rail: #0b1420;
+      --dock: #0d1826;
+      --card: #101d2e;
+      --card-hi: #192d46;
+      --ghost-bg: #15253a;
+      --ghost-hi: #1f3654;
+      --gold: #7dd3fc;
+      --gold-border: rgba(125, 211, 252, 0.36);
+      --gold-glow: rgba(56, 189, 248, 0.45);
+      --btn-grad: linear-gradient(135deg, #bae6fd 0%, #38bdf8 52%, #0284c7 100%);
+      --btn-ink: #071929;
+      --kicker: #93c5fd;
+      --ivory: #f0f9ff;
+      --muted: #8fa9c4;
+      --border: rgba(186, 230, 253, 0.11);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -2116,10 +2190,11 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
       display: flex;
       flex-direction: column;
       user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .titlebar {
       height: 34px;
-      background: #0c0913;
+      background: var(--titlebar);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -2128,11 +2203,11 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
       -webkit-app-region: drag;
       flex-shrink: 0;
     }
-    .titlebar-brand { font-size: 12px; color: #c8b899; font-weight: 600; letter-spacing: 0.06em; }
+    .titlebar-brand { font-size: 12px; color: var(--kicker); font-weight: 600; letter-spacing: 0.06em; }
     .win-controls { display: flex; gap: 4px; -webkit-app-region: no-drag; }
     .win-btn {
       width: 30px; height: 24px; border: 0; background: transparent;
-      color: #a699bc; border-radius: 6px; cursor: pointer; font-size: 13px;
+      color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 13px;
     }
     .win-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .win-btn.close:hover { background: #dc2626; color: #fff; }
@@ -2146,7 +2221,7 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
     .monogram { font-family: "Playfair Display", Georgia, serif; font-size: 30px; font-weight: 700; color: var(--gold); cursor: pointer; }
     .nav-group { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 20px; }
     .nav-btn {
-      width: 100%; border: 0; background: transparent; color: #8a7f9b;
+      width: 100%; border: 0; background: transparent; color: var(--muted);
       padding: 10px 4px; border-radius: 12px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       font-size: 10px; font-weight: 600;
@@ -2158,7 +2233,7 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
 
     .serif { font-family: "Playfair Display", Georgia, serif; }
     .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-    .kicker { font-size: 11px; letter-spacing: 0.16em; color: #c8b899; text-transform: uppercase; margin-bottom: 6px; }
+    .kicker { font-size: 11px; letter-spacing: 0.16em; color: var(--kicker); text-transform: uppercase; margin-bottom: 6px; }
     .hero-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; gap: 16px; }
     .hero-head h1 { font-size: 38px; line-height: 1.06; }
     .hero-head h1 em { display: block; color: var(--gold); font-style: italic; font-weight: 500; }
@@ -2168,18 +2243,18 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
       margin-bottom: 18px;
       padding: 16px 20px;
       border-radius: 14px;
-      background: #1b1529;
-      border: 1px solid rgba(229,197,127,0.34);
+      background: var(--card-hi);
+      border: 1px solid var(--gold-border);
     }
     .update-banner.visible { display: block; }
 
     .showcase {
-      border-radius: 18px; border: 1px solid rgba(229,197,127,0.18);
+      border-radius: 18px; border: 1px solid var(--gold-border);
       background: var(--card); overflow: hidden; margin-bottom: 18px;
     }
     .banner {
       position: relative; min-height: 290px; padding: 34px 40px;
-      background-image: linear-gradient(90deg, rgba(19,14,29,0.94) 0%, rgba(23,17,38,0.72) 55%, rgba(23,17,38,0.25) 100%), url('../assets/banner.jpg');
+      background-image: linear-gradient(90deg, rgba(19,14,29,0.92) 0%, rgba(23,17,38,0.68) 55%, rgba(23,17,38,0.22) 100%), url('../assets/banner.jpg');
       background-size: cover; background-position: center;
       display: flex; flex-direction: column; justify-content: space-between;
     }
@@ -2189,20 +2264,20 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
     .banner-meta { margin-top: 16px; font-size: 12px; color: var(--gold); }
 
     .dock {
-      border-top: 1px solid var(--border); background: #140f1e;
+      border-top: 1px solid var(--border); background: var(--dock);
       padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
     }
     .play-btn {
       border: 0; border-radius: 12px; padding: 14px 52px; cursor: pointer;
-      background: linear-gradient(135deg, #f3dfad 0%, #dfc078 52%, #c99f51 100%);
-      color: #171122; font-weight: 800; font-size: 14px; letter-spacing: 0.14em;
-      box-shadow: 0 10px 26px -10px rgba(229,197,127,0.5);
+      background: var(--btn-grad);
+      color: var(--btn-ink); font-weight: 800; font-size: 14px; letter-spacing: 0.14em;
+      box-shadow: 0 10px 26px -10px var(--gold-glow);
     }
     .play-btn:hover { filter: brightness(1.06); }
     .play-btn:disabled { opacity: 0.55; cursor: wait; }
 
     .progress-box {
-      padding: 12px 28px 16px; background: #100c18; border-top: 1px solid rgba(229,197,127,0.16);
+      padding: 12px 28px 16px; background: var(--bg); border-top: 1px solid var(--gold-border);
       display: none;
     }
     .progress-box.visible { display: block; }
@@ -2215,29 +2290,42 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
     .ip-box { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 18px; }
     .btn-ghost {
-      border: 1px solid rgba(229,197,127,0.28); background: #1f182e; color: var(--gold);
+      border: 1px solid var(--gold-border); background: var(--ghost-bg); color: var(--gold);
       border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn-ghost:hover { background: #2b2140; }
+    .btn-ghost:hover { background: var(--ghost-hi); }
     .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-gold {
       border: 0; border-radius: 10px; padding: 8px 16px; font-size: 12px; font-weight: 700;
-      cursor: pointer; background: linear-gradient(135deg, #f3dfad 0%, #dfc078 100%); color: #171122;
+      cursor: pointer; background: var(--btn-grad); color: var(--btn-ink);
     }
     .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .text-input {
-      width: 100%; background: #0f0c16; border: 1px solid var(--border); color: var(--ivory);
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--ivory);
       border-radius: 10px; padding: 9px 12px; font-size: 12px; font-family: inherit;
     }
-    .text-input:focus { outline: none; border-color: rgba(229,197,127,0.45); }
+    .text-input:focus { outline: none; border-color: var(--gold-border); }
 
     .cat-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .cat-btn {
-      border: 1px solid var(--border); background: #161121; color: #a79ab9;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
       border-radius: 8px; padding: 6px 11px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    .cat-btn.active { border-color: rgba(229,197,127,0.45); background: #231b33; color: var(--gold); }
+    .cat-btn.active { border-color: var(--gold-border); background: var(--card-hi); color: var(--gold); }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .theme-card {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ivory);
+      border-radius: 12px; padding: 12px; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 11px; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .theme-card:hover { border-color: var(--gold-border); background: var(--card-hi); }
+    .theme-card.active { border-color: var(--gold); background: var(--card-hi); }
+    .theme-swatch {
+      width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
 
     .addon-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
@@ -2245,8 +2333,8 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
     }
     .addon-head { display: flex; gap: 12px; align-items: flex-start; }
     .addon-thumb {
-      width: 48px; height: 48px; border-radius: 10px; border: 1px solid rgba(229,197,127,0.22);
-      object-fit: cover; flex-shrink: 0; background: #120d1c;
+      width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--gold-border);
+      object-fit: cover; flex-shrink: 0; background: var(--bg);
     }
 
     .list-row {
@@ -2259,7 +2347,7 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .auth-box {
-      background: #0f0c16; border: 1px solid rgba(229,197,127,0.35);
+      background: var(--bg); border: 1px solid var(--gold-border);
       border-radius: 12px; padding: 14px;
     }
     .diag-item {
@@ -2526,16 +2614,58 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
               </div>
             </div>
 
-            <div class="panel">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
-                <div>
-                  <div class="kicker" style="margin-bottom:2px;">Comprobación técnica</div>
-                  <h3 class="serif" style="font-size:20px;">Diagnóstico del sistema</h3>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="panel">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+                  <div>
+                    <div class="kicker" style="margin-bottom:2px;">Apariencia · v${launcherVer}</div>
+                    <h3 class="serif" style="font-size:20px;">Tema visual del lanzador</h3>
+                  </div>
+                  <span id="theme-active-label" class="mono" style="font-size:11px; color:var(--gold);">Yuyelight</span>
                 </div>
-                <button id="diag-btn" class="btn-ghost" onclick="runDiag()">Ejecutar diagnóstico</button>
+                <div class="theme-grid">
+                  <button type="button" id="theme-btn-yuyelight" class="theme-card active" onclick="selectTheme('yuyelight')">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#161121 45%,#e5c57f 100%);"></span>
+                    <div>
+                      <div style="font-size:13px; font-weight:600;">Yuyelight</div>
+                      <div style="font-size:11px; color:var(--muted);">Crepúsculo violeta y oro</div>
+                    </div>
+                  </button>
+                  <button type="button" id="theme-btn-emerald" class="theme-card" onclick="selectTheme('emerald')">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#10211a 45%,#5eead4 100%);"></span>
+                    <div>
+                      <div style="font-size:13px; font-weight:600;">Bosque Esmeralda</div>
+                      <div style="font-size:11px; color:var(--muted);">Musgo nocturno y jade</div>
+                    </div>
+                  </button>
+                  <button type="button" id="theme-btn-nether" class="theme-card" onclick="selectTheme('nether')">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#241211 45%,#fb923c 100%);"></span>
+                    <div>
+                      <div style="font-size:13px; font-weight:600;">Forja Nether</div>
+                      <div style="font-size:11px; color:var(--muted);">Obsidiana y brasas ámbar</div>
+                    </div>
+                  </button>
+                  <button type="button" id="theme-btn-glacial" class="theme-card" onclick="selectTheme('glacial')">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#101d2e 45%,#7dd3fc 100%);"></span>
+                    <div>
+                      <div style="font-size:13px; font-weight:600;">Hielo Glacial</div>
+                      <div style="font-size:11px; color:var(--muted);">Noche ártica y cristal</div>
+                    </div>
+                  </button>
+                </div>
               </div>
-              <div id="diag-results" style="font-size:12px; color:#9d90b2;">
-                Pulsa «Ejecutar diagnóstico» para comprobar Java 21, autenticación Microsoft, NeoForge ${config.loaderVersion}, integridad SHA-1 de los 26 mods y conexión TCP a ${fullAddress}.
+
+              <div class="panel">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+                  <div>
+                    <div class="kicker" style="margin-bottom:2px;">Comprobación técnica</div>
+                    <h3 class="serif" style="font-size:20px;">Diagnóstico del sistema</h3>
+                  </div>
+                  <button id="diag-btn" class="btn-ghost" onclick="runDiag()">Ejecutar diagnóstico</button>
+                </div>
+                <div id="diag-results" style="font-size:12px; color:var(--muted);">
+                  Pulsa «Ejecutar diagnóstico» para comprobar Java 21, autenticación Microsoft, NeoForge ${config.loaderVersion}, integridad SHA-1 de los 26 mods y conexión TCP a ${fullAddress}.
+                </div>
               </div>
             </div>
           </div>
@@ -2566,6 +2696,41 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
       return (b / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
+    const THEME_LABELS = {
+      yuyelight: 'Yuyelight',
+      emerald: 'Bosque Esmeralda',
+      nether: 'Forja Nether',
+      glacial: 'Hielo Glacial',
+    };
+
+    function applyThemeVisual(themeId) {
+      const id = THEME_LABELS[themeId] ? themeId : 'yuyelight';
+      if (id === 'yuyelight') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', id);
+      }
+      try { localStorage.setItem('yuyelight_theme', id); } catch {}
+      Object.keys(THEME_LABELS).forEach((key) => {
+        const el = document.getElementById('theme-btn-' + key);
+        if (el) el.classList.toggle('active', key === id);
+      });
+      const lbl = document.getElementById('theme-active-label');
+      if (lbl) lbl.textContent = THEME_LABELS[id];
+    }
+
+    async function selectTheme(themeId) {
+      applyThemeVisual(themeId);
+      if (window.yuyelight && window.yuyelight.savePrefs) {
+        await window.yuyelight.savePrefs({ theme: themeId });
+      }
+    }
+
+    try {
+      const cachedTheme = localStorage.getItem('yuyelight_theme');
+      if (cachedTheme) applyThemeVisual(cachedTheme);
+    } catch {}
+
     function switchTab(tab) {
       ['inicio','modpack','addons','novedades','ajustes'].forEach((t) => {
         document.getElementById('view-' + t).classList.toggle('active', t === tab);
@@ -2578,12 +2743,13 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
       const c = appState.config;
       const p = appState.prefs;
       const acc = appState.msAccount;
+      if (p && p.theme) applyThemeVisual(p.theme);
       const addr = c.serverIp + ':' + (c.serverPort || '25565');
-      document.getElementById('rail-ver').textContent = c.launcherVersion || '1.2.0';
+      document.getElementById('rail-ver').textContent = c.launcherVersion || '1.2.2';
       document.getElementById('hero-meta').textContent = 'Minecraft ' + c.minecraftVersion + ' | ' + c.loader + ' ' + c.loaderVersion;
       document.getElementById('dock-instance').textContent = c.serverName + '-' + c.packVersion;
       document.getElementById('dock-specs').textContent = 'Java 21 | ' + appState.mods.length + ' mods | ' + p.ramGb + ' GB';
-      document.getElementById('launcher-modpack-versions').textContent = 'Launcher v' + (c.launcherVersion || '1.2.0') + ' · Modpack v' + c.packVersion;
+      document.getElementById('launcher-modpack-versions').textContent = 'Launcher v' + (c.launcherVersion || '1.2.2') + ' · Modpack v' + c.packVersion;
       document.getElementById('server-ip-text').textContent = addr;
       document.getElementById('ram-range').value = p.ramGb;
       document.getElementById('ram-label').textContent = p.ramGb + ' GB';
