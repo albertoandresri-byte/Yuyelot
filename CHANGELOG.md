@@ -1,5 +1,13 @@
 # Changelog — Yuyelight Launcher
 
+## [1.2.1] - 2026-12-13
+### Motor Oficial de Addons (Modrinth v2 + CurseForge v1) y Descargas Seguras
+- Reemplazadas todas las URLs CDN estáticas del catálogo de addons por resolución en vivo contra **Modrinth API v2** (filtrado estricto por Minecraft `1.21.1` + `NeoForge`) y **CurseForge API v1** (`GET /v1/mods/{modId}/files/{fileId}/download-url` mediante `x-api-key` en servidor/entorno).
+- Descargas atómicas con archivo temporal `.part`, reanudación HTTP `Range` (`206 Partial Content`), cancelación mediante `AbortSignal`, reintentos limitados y verificación obligatoria de tamaño + `SHA-1`/`SHA-512` antes del renombrado final.
+- Diagnósticos HTTP diferenciados para **400, 401, 403, 404, 429 y 500** indicando proveedor, archivo y causa probable.
+- Conservación íntegra de los **26 mods oficiales** de Homestead Colonies (`packVersion 1.0.0` sin cambios), mundos, configuraciones y sesión Microsoft cifrada.
+- Corregido el script `build:exe` en `.github/workflows/release-windows.yml` para pruebas sin publicación.
+
 ## [1.2.0] - 2026-12-13
 ### Configuración Oficial y Publicación Segura
 - Configuración oficial aplicada al repositorio **`albertoandresri-byte/yuyelot`** en canal **`stable`**, sin tokens ni secretos en el código frontend ni en el ejecutable.

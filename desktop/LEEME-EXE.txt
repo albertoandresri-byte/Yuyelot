@@ -1,7 +1,7 @@
-YUYELIGHT LAUNCHER — Yuyelight (Versión Escritorio 1.2.0)
+YUYELIGHT LAUNCHER — Yuyelight (Versión Escritorio 1.2.1)
 ====================================================================
 
-Launcher:    v1.2.0 (auto-actualizable en edición NSIS con electron-updater)
+Launcher:    v1.2.1 (auto-actualizable en edición NSIS con electron-updater)
 Modpack:     Homestead Colonies v1.0.0 (actualización independiente)
 Servidor:    srv2270762.hstgr.cloud:25565
 Minecraft:   1.21.1 (NeoForge 21.1.268)

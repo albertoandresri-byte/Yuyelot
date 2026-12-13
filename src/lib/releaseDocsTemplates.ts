@@ -70,7 +70,7 @@ jobs:
             }
           } else {
             echo "should_publish=false" >> $env:GITHUB_OUTPUT
-            echo "build_script=dist:win" >> $env:GITHUB_OUTPUT
+            echo "build_script=build:exe" >> $env:GITHUB_OUTPUT
           }
 
       - name: Install desktop dependencies
@@ -207,6 +207,14 @@ Cuando quieras distribuir una versión futura del modpack (\`1.0.1\`, \`1.1.0\`,
 
 export function buildChangelogMd(): string {
   return `# Changelog — Yuyelight Launcher
+
+## [1.2.1] - 2026-12-13
+### Motor Oficial de Addons (Modrinth v2 + CurseForge v1) y Descargas Seguras
+- Reemplazadas todas las URLs CDN estáticas del catálogo de addons por resolución en vivo contra **Modrinth API v2** (filtrado estricto por Minecraft \`1.21.1\` + \`NeoForge\`) y **CurseForge API v1** (\`GET /v1/mods/{modId}/files/{fileId}/download-url\` mediante \`x-api-key\` en servidor/entorno).
+- Descargas atómicas con archivo temporal \`.part\`, reanudación HTTP \`Range\` (\`206 Partial Content\`), cancelación mediante \`AbortSignal\`, reintentos limitados y verificación obligatoria de tamaño + \`SHA-1\`/\`SHA-512\` antes del renombrado final.
+- Diagnósticos HTTP diferenciados para **400, 401, 403, 404, 429 y 500** indicando proveedor, archivo y causa probable.
+- Conservación íntegra de los **26 mods oficiales** de Homestead Colonies (\`packVersion 1.0.0\` sin cambios), mundos, configuraciones y sesión Microsoft cifrada.
+- Corregido el script \`build:exe\` en \`.github/workflows/release-windows.yml\` para pruebas sin publicación.
 
 ## [1.2.0] - 2026-12-13
 ### Configuración Oficial y Publicación Segura

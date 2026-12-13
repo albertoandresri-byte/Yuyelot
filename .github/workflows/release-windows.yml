@@ -64,7 +64,7 @@ jobs:
             }
           } else {
             echo "should_publish=false" >> $env:GITHUB_OUTPUT
-            echo "build_script=dist:win" >> $env:GITHUB_OUTPUT
+            echo "build_script=build:exe" >> $env:GITHUB_OUTPUT
           }
 
       - name: Install desktop dependencies
