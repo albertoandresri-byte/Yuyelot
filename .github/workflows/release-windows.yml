@@ -1,0 +1,76 @@
+name: Yuyelight Windows Release (NSIS + Portable)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Canal de publicación (stable o beta)'
+        required: true
+        default: 'stable'
+        type: choice
+        options:
+          - stable
+          - beta
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Resolve GitHub owner, repo and channel
+        id: meta
+        shell: pwsh
+        run: |
+          $parts = "$env:GITHUB_REPOSITORY".Split("/")
+          echo "owner=$($parts[0])" >> $env:GITHUB_OUTPUT
+          echo "repo=$($parts[1])" >> $env:GITHUB_OUTPUT
+          $isBeta = ($env:GITHUB_REF_NAME -match "-beta|-rc|-alpha") -or ("${{ inputs.channel }}" -eq "beta")
+          if ($isBeta) {
+            echo "channel=beta" >> $env:GITHUB_OUTPUT
+            echo "publish_script=publish:beta" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "channel=stable" >> $env:GITHUB_OUTPUT
+            echo "publish_script=publish:stable" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Build NSIS per-user + Portable x64 and publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YUYELIGHT_GH_OWNER: ${{ steps.meta.outputs.owner }}
+          YUYELIGHT_GH_REPO: ${{ steps.meta.outputs.repo }}
+          YUYELIGHT_UPDATE_CHANNEL: ${{ steps.meta.outputs.channel }}
+        run: npm run ${{ steps.meta.outputs.publish_script }}
+
+      - name: Verify latest.yml / beta.yml and SHA-512 artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path dist | Select-Object Name, Length
+          if (-not (Test-Path "dist/latest.yml") -and -not (Test-Path "dist/beta.yml")) {
+            throw "No se generó latest.yml ni beta.yml para electron-updater."
+          }
+
+      - name: Upload build artifacts backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuyelight-windows-${{ steps.meta.outputs.channel }}
+          path: |
+            dist/*.exe
+            dist/*.yml
+            dist/*.blockmap

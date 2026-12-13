@@ -1,0 +1,1017 @@
+{
+  "export": {
+    "filesSelection": [
+      {
+        "path": ".curseclient",
+        "isSelected": false
+      },
+      {
+        "path": "blueprints",
+        "isSelected": true
+      },
+      {
+        "path": "blueprints\\sekrylotlm",
+        "isSelected": true
+      },
+      {
+        "path": "blueprints\\sekrylotlm\\pack.json",
+        "isSelected": true
+      },
+      {
+        "path": "blueprints\\sekrylotlm\\scans",
+        "isSelected": true
+      },
+      {
+        "path": "config",
+        "isSelected": true
+      },
+      {
+        "path": "config\\comforts-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\comforts-server.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\farm_and_charm-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\farm_and_charm-startup.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\farmersdelight-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\farmersdelight-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\fml.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\foundation-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jade",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jade\\hide-blocks.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jade\\hide-entities.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jade\\jade.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jade\\plugins.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jade\\sort-order.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\blacklist.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\default",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\default\\jei-client.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\default\\jei-colors.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\default\\jei-debug.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\default\\jei-mod-id-format.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\ingredient-list-mod-sort-order.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\ingredient-list-type-sort-order.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\client\\recipe-category-sort-order.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\world",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\world\\server",
+        "isSelected": true
+      },
+      {
+        "path": "config\\jei\\world\\server\\Hostalia (srv2264968_hstgr_cloud)",
+        "isSelected": true
+      },
+      {
+        "path": "config\\meadow-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\meadow-startup.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\mezz_config",
+        "isSelected": true
+      },
+      {
+        "path": "config\\mezz_config\\client",
+        "isSelected": true
+      },
+      {
+        "path": "config\\mezz_config\\client\\default",
+        "isSelected": true
+      },
+      {
+        "path": "config\\mezz_config\\client\\default\\settings.ini",
+        "isSelected": true
+      },
+      {
+        "path": "config\\minecolonies-client-1.toml.bak",
+        "isSelected": true
+      },
+      {
+        "path": "config\\minecolonies-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\minecolonies-common-1.toml.bak",
+        "isSelected": true
+      },
+      {
+        "path": "config\\minecolonies-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\moonlight-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\moonlight-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\naturescompass-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\naturescompass-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\neoforge-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\neoforge-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\structurize-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\supplementaries-client.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\supplementaries-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\waystones-common.toml",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib\\client.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib\\common.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib\\profiles",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib\\profiles\\default.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib\\server_profiles",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\lib\\server_profiles\\default.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\client.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\common.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\default_radar_categories_client.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\default_radar_categories_server.json",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\profiles",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\profiles\\default.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\profiles\\info_display_config",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\profiles\\info_display_config\\default.cfg.txt",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\server_profiles",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\minimap\\server_profiles\\default.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map\\client.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map\\common.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map\\profiles",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map\\profiles\\default.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map\\server_profiles",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaero\\world-map\\server_profiles\\default.cfg",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaerohud.txt",
+        "isSelected": true
+      },
+      {
+        "path": "config\\xaeropatreon.txt",
+        "isSelected": true
+      },
+      {
+        "path": "crash-reports",
+        "isSelected": true
+      },
+      {
+        "path": "crash-reports\\crash-2026-12-11_17.22.31-fml.txt",
+        "isSelected": true
+      },
+      {
+        "path": "datapacks",
+        "isSelected": true
+      },
+      {
+        "path": "defaultconfigs",
+        "isSelected": true
+      },
+      {
+        "path": "downloads",
+        "isSelected": true
+      },
+      {
+        "path": "downloads\\log.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\hash.txt",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\minecraft",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\minecraft\\models",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\minecraft\\models\\item",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\minecraft\\models\\item\\crossbow.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\minecraft\\models\\item\\filled_map.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\minecraft\\models\\item\\written_book.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item\\domum_ornamentum",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item\\domum_ornamentum\\way_sign_cactus_extra.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item\\domum_ornamentum\\way_sign_cactus.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item\\meadow",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item\\meadow\\cannon_boat_pine.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\item\\meadow\\way_sign_pine.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block\\way_signs",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block\\way_signs\\domum_ornamentum",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block\\way_signs\\domum_ornamentum\\way_sign_cactus_extra.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block\\way_signs\\domum_ornamentum\\way_sign_cactus.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block\\way_signs\\meadow",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\models\\special_models\\block\\way_signs\\meadow\\way_sign_pine.json",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block\\way_signs",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block\\way_signs\\domum_ornamentum",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block\\way_signs\\domum_ornamentum\\way_sign_cactus_extra.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block\\way_signs\\domum_ornamentum\\way_sign_cactus.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block\\way_signs\\meadow",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\block\\way_signs\\meadow\\way_sign_pine.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\anarchy.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\bear.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\cantabrian.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\dancing_otter.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\dragonhead.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\eagle.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\fleur.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\horse.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\lion.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\stripe_middle_up.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\theart.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\threetriangles.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\tinycross.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\tinyflowers.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\tower.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\banner\\flags\\minecolonies\\vesper.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\acacia.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\bamboo.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\birch.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\cherry.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\dark_oak.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\jungle.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\mangrove.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\meadow",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\meadow\\pine.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\cannon_boat\\spruce.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\enderman_head_eyes.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\enderman_head.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\spider_head_eyes.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\entity\\spider_head.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\cannon_boat",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\cannon_boat\\meadow",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\cannon_boat\\meadow\\cannon_boat_pine.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\way_signs",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\way_signs\\domum_ornamentum",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\way_signs\\domum_ornamentum\\way_sign_cactus_extra.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\way_signs\\domum_ornamentum\\way_sign_cactus.png",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\way_signs\\meadow",
+        "isSelected": true
+      },
+      {
+        "path": "dynamic-resource-pack-cache\\supplementaries-generated_pack\\assets\\supplementaries\\textures\\item\\way_signs\\meadow\\way_sign_pine.png",
+        "isSelected": true
+      },
+      {
+        "path": "LEEME.txt",
+        "isSelected": true
+      },
+      {
+        "path": "logs",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\2026-12-11-1.log.gz",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\2026-12-11-2.log.gz",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\debug-1.log.gz",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\debug-2.log.gz",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\debug.log",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\instance_audit.txt",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\latest.log",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\telemetry",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\telemetry\\20261211-1.json.gz",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\telemetry\\20261211-2.json.gz",
+        "isSelected": true
+      },
+      {
+        "path": "logs\\telemetry\\20261211-3.json",
+        "isSelected": true
+      },
+      {
+        "path": "minecraftinstance.json",
+        "isSelected": true
+      },
+      {
+        "path": "mods",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\architectury-13.0.12-neoforge.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\balm-neoforge-1.21.1-21.0.68.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\blockui-1.0.209-1.21.1.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\comforts-neoforge-9.0.5+1.21.1.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\domum-ornamentum-1.0.231-main.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\FarmersDelight-1.21.1-1.3.4.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\handcrafted-neoforge-1.21.1-4.0.3.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\Jade-1.21.1-NeoForge-15.10.6.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\jei-1.21.1-neoforge-19.76.1.484.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\letsdo-farm_and_charm-neoforge-1.1.31.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\letsdo-foundation-neoforge-1.1.0.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\letsdo-meadow-neoforge-1.4.11.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\mezz_config-1.21.1-neoforge-0.7.3-standalone.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\minecolonies-1.1.1420-1.21.1.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\moonlight-1.21.1-3.9.6-neoforge.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\multipiston-1.2.58-1.21.1.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\NaturesCompass-1.21.1-3.4.0-neoforge.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\resourcefullib-neoforge-1.21-3.0.12.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\sable-neoforge-1.21.1-2.0.6.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\structurize-1.0.840-1.21.1.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\supplementaries-1.21.1-4.1.6-neoforge.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\towntalk-1.2.0.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\treephysics-neoforge-1.21.1-2.4.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\waystones-neoforge-1.21.1-21.1.48.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\xaerominimap-neoforge-1.21.1-26.6.0.jar",
+        "isSelected": true
+      },
+      {
+        "path": "mods\\xaeroworldmap-neoforge-1.21.1-1.47.0.jar",
+        "isSelected": true
+      },
+      {
+        "path": "moonlight-global-datapacks",
+        "isSelected": true
+      },
+      {
+        "path": "options.txt",
+        "isSelected": true
+      },
+      {
+        "path": "resourcepacks",
+        "isSelected": true
+      },
+      {
+        "path": "saves",
+        "isSelected": true
+      },
+      {
+        "path": "servers.dat",
+        "isSelected": true
+      },
+      {
+        "path": "servers.dat_old",
+        "isSelected": true
+      },
+      {
+        "path": "shaderpacks",
+        "isSelected": true
+      },
+      {
+        "path": "xaero",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\minimap",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\minimap\\backup",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\minimap\\Multiplayer_srv2264968.hstgr.cloud",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\minimap\\Multiplayer_srv2264968.hstgr.cloud\\config.txt",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\minimap\\Multiplayer_srv2264968.hstgr.cloud\\dim%0",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\minimap\\Multiplayer_srv2264968.hstgr.cloud\\dim%0\\mw$241529029_1.txt",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\dimension_config.txt",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\-1_-1.zip",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\-1_0.zip",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\.lock",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\0_-1.zip",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\0_0.zip",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache\\3",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache_1",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache_1\\-1_-1.xwmc.outdated",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache_1\\-1_0.xwmc.outdated",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache_1\\0_-1.xwmc.outdated",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\cache_1\\0_0.xwmc.outdated",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\caves",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\caves\\2",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\caves\\2\\-1_-1.zip",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\caves\\2\\cache_1",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\null\\mw$241529029\\caves\\2\\cache_1\\-1_-1.xwmc",
+        "isSelected": true
+      },
+      {
+        "path": "xaero\\world-map\\Multiplayer_srv2264968.hstgr.cloud\\server_config.txt",
+        "isSelected": true
+      },
+      {
+        "path": "XaeroWaypoints_BACKUP240807",
+        "isSelected": true
+      },
+      {
+        "path": "XaeroWaypoints_BACKUP240807\\backup",
+        "isSelected": true
+      },
+      {
+        "path": "XaeroWaypoints_BACKUP240807\\Multiplayer_srv2264968.hstgr.cloud",
+        "isSelected": true
+      },
+      {
+        "path": "XaeroWaypoints_BACKUP240807\\Multiplayer_srv2264968.hstgr.cloud\\config.txt",
+        "isSelected": true
+      },
+      {
+        "path": "XaeroWaypoints_BACKUP240807\\Multiplayer_srv2264968.hstgr.cloud\\dim%0",
+        "isSelected": true
+      },
+      {
+        "path": "XaeroWaypoints_BACKUP240807\\Multiplayer_srv2264968.hstgr.cloud\\dim%0\\mw$241529029_1.txt",
+        "isSelected": true
+      }
+    ],
+    "exportFilterMode": "AllMods",
+    "recommendedRam": 4096,
+    "enableRecommendedRam": false
+  }
+}

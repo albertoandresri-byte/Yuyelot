@@ -1,0 +1,4 @@
+Homestead Colonies
+Pack personalizado para CurseForge.
+Minecraft 1.21.1 - NeoForge 21.1.257.
+Consulta README_IMPORTAR_CURSEFORGE.txt en el ZIP principal para la instalación en cliente y servidor.
