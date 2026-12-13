@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-12-13T20:00:21.070Z",
+  "baselineLauncherVersion": "1.2.2",
+  "baselinePackVersion": "1.0.0",
+  "minecraftVersion": "1.21.1",
+  "loader": "NeoForge",
+  "loaderVersion": "21.1.268",
+  "coreModsCount": 26,
+  "copiedFiles": 51,
+  "preservedZips": {
+    "v1_0_0_sha256": "22273b6c6a37ba99877d7ba8e28e13f7eafc2cb281db21976b38527a68d549ed",
+    "v1_2_2_sha256": "e0fe30634146f11c39c289d77a8f781462b9151dd72c59d1334c600ea75e0ce8"
+  }
+}

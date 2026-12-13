@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0f0c16;
+    color: #f5f0e6;
+    color-scheme: dark;
+  }
+  html[data-theme="emerald"] {
+    background-color: #08120e;
+    filter: hue-rotate(-118deg) saturate(1.08);
+  }
+  html[data-theme="nether"] {
+    background-color: #160a0a;
+    filter: hue-rotate(-28deg) saturate(1.18);
+  }
+  html[data-theme="glacial"] {
+    background-color: #080f18;
+    filter: hue-rotate(152deg) saturate(1.06);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.gold-cta {
+  background: linear-gradient(135deg, #f3dfad 0%, #dfc078 52%, #c99f51 100%);
+  box-shadow: 0 10px 28px -10px rgba(229, 197, 127, 0.45);
+}
+
+.gold-cta:hover {
+  background: linear-gradient(135deg, #f8e8be 0%, #e7ca85 52%, #d5ac5e 100%);
+  box-shadow: 0 14px 34px -10px rgba(229, 197, 127, 0.58);
+}
+
+/* Custom thin scrollbar matching Yuyelight midnight plum canvas */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f0c16;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b223b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #403356;
+}

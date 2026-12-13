@@ -1,0 +1,17 @@
+-- ============================================================================
+-- Yuyelight Launcher 1.3.0 — Bootstrap First Administrator (Manual SQL Only)
+-- ============================================================================
+-- SECURITY NOTE:
+-- Yuyelight NEVER promotes users to admin automatically on signup.
+-- After registering your own account in Yuyelight Community Kingdom, run this
+-- snippet ONCE inside Supabase Dashboard -> SQL Editor (project hjdpcphndyajoefnbqif),
+-- replacing 'tu-email@ejemplo.com' with your verified account email.
+-- ============================================================================
+
+-- update public.profiles p
+-- set role = 'admin',
+--     membership_status = 'approved',
+--     updated_at = now()
+-- from auth.users u
+-- where u.id = p.id
+--   and lower(u.email) = lower('tu-email@ejemplo.com');

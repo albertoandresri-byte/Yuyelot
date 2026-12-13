@@ -290,27 +290,28 @@
 
     <main class="main">
       <div class="container">
-        <!-- INICIO -->
-        <section id="view-inicio" class="view active">
-          <div id="update-banner" class="update-banner">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
-              <div>
-                <div class="kicker" style="color:#e5c57f; margin-bottom:4px;">Actualización de Yuyelight disponible</div>
-                <div id="upd-banner-title" class="serif" style="font-size:20px;">Nueva versión disponible</div>
-                <div id="upd-banner-notes" style="font-size:12px; color:#c8bdd9; margin-top:6px; white-space:pre-line;"></div>
-              </div>
-              <div style="display:flex; gap:8px; flex-shrink:0;">
-                <button id="upd-download-btn" class="btn-gold" onclick="handleDownloadUpdate()">Descargar</button>
-                <button id="upd-cancel-btn" class="btn-ghost" style="display:none;" onclick="handleCancelUpdate()">Cancelar</button>
-                <button id="upd-install-btn" class="btn-gold" style="display:none;" onclick="handleInstallUpdate()">Reiniciar e instalar</button>
-                <button id="upd-postpone-btn" class="btn-ghost" onclick="postponeUpdateBanner()">Posponer</button>
-              </div>
+        <div id="update-banner" class="update-banner">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
+            <div>
+              <div class="kicker" style="color:var(--gold); margin-bottom:4px;">Actualización de Yuyelight disponible</div>
+              <div id="upd-banner-title" class="serif" style="font-size:20px;">Nueva versión disponible</div>
+              <div id="upd-banner-notes" style="font-size:12px; color:#c8bdd9; margin-top:6px; white-space:pre-line;"></div>
             </div>
-            <div id="upd-banner-bar-wrap" style="display:none; margin-top:12px;">
-              <div class="progress-row"><span id="upd-banner-msg">Descargando...</span><span id="upd-banner-pct" class="mono" style="color:#e5c57f;">0%</span></div>
-              <div class="bar-bg"><div id="upd-banner-fill" class="bar-fill"></div></div>
+            <div style="display:flex; gap:8px; flex-shrink:0;">
+              <button id="upd-download-btn" class="btn-gold" onclick="handleDownloadUpdate()">Descargar</button>
+              <button id="upd-cancel-btn" class="btn-ghost" style="display:none;" onclick="handleCancelUpdate()">Cancelar</button>
+              <button id="upd-install-btn" class="btn-gold" style="display:none;" onclick="handleInstallUpdate()">Reiniciar e instalar</button>
+              <button id="upd-postpone-btn" class="btn-ghost" onclick="postponeUpdateBanner()">Posponer</button>
             </div>
           </div>
+          <div id="upd-banner-bar-wrap" style="display:none; margin-top:12px;">
+            <div class="progress-row"><span id="upd-banner-msg">Descargando...</span><span id="upd-banner-pct" class="mono" style="color:var(--gold);">0%</span></div>
+            <div class="bar-bg"><div id="upd-banner-fill" class="bar-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- INICIO -->
+        <section id="view-inicio" class="view active">
 
           <div class="hero-head">
             <div>
@@ -481,8 +482,13 @@
                   </div>
                   <button id="upd-check-btn" class="btn-ghost" onclick="handleCheckUpdates()">Buscar actualizaciones</button>
                 </div>
-                <div id="upd-settings-summary" class="mono" style="font-size:11px; color:#e5c57f; margin-bottom:10px;">Yuyelight v1.2.2</div>
-                <div id="upd-settings-msg" style="font-size:12px; color:#c8bdd9; margin-bottom:12px;">Listo para comprobar actualizaciones.</div>
+                <div id="upd-settings-summary" class="mono" style="font-size:11px; color:var(--gold); margin-bottom:10px;">Yuyelight v1.2.2</div>
+                <div id="upd-settings-msg" style="font-size:12px; color:#c8bdd9; margin-bottom:10px;">Listo para comprobar actualizaciones.</div>
+                <div id="upd-settings-actions" style="display:none; gap:8px; margin-bottom:12px;">
+                  <button id="upd-settings-download-btn" class="btn-gold" style="display:none;" onclick="handleDownloadUpdate()">Descargar actualización</button>
+                  <button id="upd-settings-cancel-btn" class="btn-ghost" style="display:none;" onclick="handleCancelUpdate()">Cancelar descarga</button>
+                  <button id="upd-settings-install-btn" class="btn-gold" style="display:none;" onclick="handleInstallUpdate()">Reiniciar e instalar</button>
+                </div>
                 <div class="field">
                   <label>Canal de actualizaciones</label>
                   <div style="display:flex; gap:8px;">
@@ -700,6 +706,15 @@
               '<span style="color:#a79ab9;">' + escapeHtml(h.summary || '') + '</span>' +
             '</div>'
           ).join('');
+
+      const settingsActions = document.getElementById('upd-settings-actions');
+      if (settingsActions) {
+        const hasAction = ['available', 'downloading', 'downloaded'].includes(u.status);
+        settingsActions.style.display = hasAction ? 'flex' : 'none';
+        document.getElementById('upd-settings-download-btn').style.display = u.status === 'available' ? 'inline-block' : 'none';
+        document.getElementById('upd-settings-cancel-btn').style.display = u.status === 'downloading' ? 'inline-block' : 'none';
+        document.getElementById('upd-settings-install-btn').style.display = u.status === 'downloaded' ? 'inline-block' : 'none';
+      }
 
       const banner = document.getElementById('update-banner');
       const showBanner = !updateBannerPostponed && ['available', 'downloading', 'verifying', 'downloaded'].includes(u.status);
