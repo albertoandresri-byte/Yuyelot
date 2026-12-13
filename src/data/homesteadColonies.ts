@@ -16,9 +16,10 @@ export const HOMESTEAD_SERVER_CONFIG: ServerConfig = {
   packVersion: '1.0.0',
   updateChannel: 'stable',
   autoUpdateEnabled: true,
-  githubOwner: '',
-  githubRepo: '',
-  modpackManifestUrl: '',
+  githubOwner: 'albertoandresri-byte',
+  githubRepo: 'yuyelot',
+  modpackManifestUrl:
+    'https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json',
   authMode: 'microsoft',
   autoConnectServer: true,
 };

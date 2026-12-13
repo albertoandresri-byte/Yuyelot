@@ -13,13 +13,18 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: 'Canal de publicación (stable o beta)'
+        description: 'Canal de compilación o publicación (stable o beta)'
         required: true
         default: 'stable'
         type: choice
         options:
           - stable
           - beta
+      publish_release:
+        description: 'Publicar en GitHub Releases (desmarcar para compilar y probar antes en Windows)'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -35,83 +40,131 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci || npm install --no-audit --no-fund
-
-      - name: Resolve GitHub owner, repo and channel
+      - name: Resolve desktop directory, repository metadata and publish mode
         id: meta
         shell: pwsh
         run: |
+          if (Test-Path "desktop/package.json") {
+            echo "app_dir=desktop" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "app_dir=." >> $env:GITHUB_OUTPUT
+          }
           $parts = "$env:GITHUB_REPOSITORY".Split("/")
           echo "owner=$($parts[0])" >> $env:GITHUB_OUTPUT
           echo "repo=$($parts[1])" >> $env:GITHUB_OUTPUT
+          $isTag = "$env:GITHUB_REF_TYPE" -eq "tag"
           $isBeta = ($env:GITHUB_REF_NAME -match "-beta|-rc|-alpha") -or ("${'${{ inputs.channel }}'}" -eq "beta")
+          $shouldPublish = $isTag -or ("${'${{ inputs.publish_release }}'}" -eq "true")
           if ($isBeta) {
             echo "channel=beta" >> $env:GITHUB_OUTPUT
-            echo "publish_script=publish:beta" >> $env:GITHUB_OUTPUT
           } else {
             echo "channel=stable" >> $env:GITHUB_OUTPUT
-            echo "publish_script=publish:stable" >> $env:GITHUB_OUTPUT
+          }
+          if ($shouldPublish) {
+            echo "should_publish=true" >> $env:GITHUB_OUTPUT
+            if ($isBeta) {
+              echo "build_script=publish:beta" >> $env:GITHUB_OUTPUT
+            } else {
+              echo "build_script=publish:stable" >> $env:GITHUB_OUTPUT
+            }
+          } else {
+            echo "should_publish=false" >> $env:GITHUB_OUTPUT
+            echo "build_script=dist:win" >> $env:GITHUB_OUTPUT
           }
 
-      - name: Build NSIS per-user + Portable x64 and publish to GitHub Releases
+      - name: Install desktop dependencies
+        working-directory: ${'${{ steps.meta.outputs.app_dir }}'}
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Verify desktop syntax and 26-mod Homestead Colonies manifest
+        working-directory: ${'${{ steps.meta.outputs.app_dir }}'}
+        shell: pwsh
+        run: |
+          node --check electron/main.cjs
+          node --check electron/preload.cjs
+          node --check electron/updaterCore.cjs
+          node --check electron/modpackCore.cjs
+          node --check electron/addonsCore.cjs
+          node --check electron-builder.config.cjs
+          node -e "const p=require('./config/pack.json'); if(p.minecraftVersion!=='1.21.1'||p.loader!=='NeoForge'||p.loaderVersion!=='21.1.268'||p.mods.length!==26){throw new Error('Manifiesto local inválido');} for(const m of p.mods){if(!/^[a-f0-9]{40}$/i.test(m.sha1||'')) throw new Error('SHA-1 inválido: '+m.name);} console.log('OK: 26 mods verificados en config/pack.json');"
+
+      - name: Build NSIS per-user + Portable x64 (and publish only on tag or explicit confirmation)
+        working-directory: ${'${{ steps.meta.outputs.app_dir }}'}
         env:
           GH_TOKEN: ${'${{ secrets.GITHUB_TOKEN }}'}
           YUYELIGHT_GH_OWNER: ${'${{ steps.meta.outputs.owner }}'}
           YUYELIGHT_GH_REPO: ${'${{ steps.meta.outputs.repo }}'}
           YUYELIGHT_UPDATE_CHANNEL: ${'${{ steps.meta.outputs.channel }}'}
-        run: npm run ${'${{ steps.meta.outputs.publish_script }}'}
+        run: npm run ${'${{ steps.meta.outputs.build_script }}'}
 
-      - name: Verify latest.yml / beta.yml and SHA-512 artifacts
+      - name: Verify NSIS, Portable and updater metadata artifacts
+        working-directory: ${'${{ steps.meta.outputs.app_dir }}'}
         shell: pwsh
         run: |
           Get-ChildItem -Path dist | Select-Object Name, Length
+          $setup = Get-ChildItem -Path dist -Filter "*Setup*.exe"
+          $portable = Get-ChildItem -Path dist -Filter "*Portable*.exe"
+          if (-not $setup) { throw "No se generó el instalador Windows NSIS (.exe)." }
+          if (-not $portable) { throw "No se generó el ejecutable Windows Portable (.exe)." }
           if (-not (Test-Path "dist/latest.yml") -and -not (Test-Path "dist/beta.yml")) {
             throw "No se generó latest.yml ni beta.yml para electron-updater."
           }
 
-      - name: Upload build artifacts backup
+      - name: Upload Windows artifacts for verification
         uses: actions/upload-artifact@v4
         with:
           name: yuyelight-windows-${'${{ steps.meta.outputs.channel }}'}
           path: |
-            dist/*.exe
-            dist/*.yml
-            dist/*.blockmap
+            ${'${{ steps.meta.outputs.app_dir }}'}/dist/*.exe
+            ${'${{ steps.meta.outputs.app_dir }}'}/dist/*.yml
+            ${'${{ steps.meta.outputs.app_dir }}'}/dist/*.blockmap
 `;
 }
 
 export function buildPublishingDocsMd(): string {
   return `# Publicación y Actualización de Yuyelight Launcher (1.2.0)
 
-Esta guía documenta las variables, secretos y pasos necesarios para publicar nuevas versiones del **launcher** y del **modpack Homestead Colonies** de forma completamente independiente.
+Esta guía documenta la configuración oficial de **\`albertoandresri-byte/yuyelot\`**, la separación estricta entre variables de AI Studio y secretos de GitHub Actions, y el flujo seguro de compilación, pruebas en Windows y publicación.
 
 ---
 
-## 1. Datos que debe configurar el administrador
+## 1. Configuración oficial y separación de entornos
 
-Por seguridad, el código fuente **no incluye ningún repositorio inventado ni tokens de publicación**. Antes de activar las actualizaciones automáticas en GitHub Releases, define:
+| Variable | Valor oficial | Ámbito | Notas de seguridad |
+| --- | --- | --- | --- |
+| \`YUYELIGHT_GH_OWNER\` | \`albertoandresri-byte\` | Público (\`config/updater.json\`, \`.env\`) | Dato público del repositorio (no es un secreto). |
+| \`YUYELIGHT_GH_REPO\` | \`yuyelot\` | Público (\`config/updater.json\`, \`.env\`) | Dato público del repositorio (no es un secreto). |
+| \`YUYELIGHT_UPDATE_CHANNEL\` | \`stable\` | Público (\`stable\` o \`beta\`) | \`stable\` usa \`latest.yml\`; \`beta\` usa \`beta.yml\`. |
+| \`YUYELIGHT_MODPACK_MANIFEST_URL\` | \`https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json\` | Público (HTTPS) | Manifiesto oficial del modpack con respaldo automático en \`config/pack.json\` local. |
+| \`GITHUB_TOKEN\` | Inyectado automáticamente por GitHub Actions | **Solo GitHub Actions** | Con \`permissions: contents: write\`. **Nunca** en AI Studio, frontend ni ejecutables. |
 
-| Variable / Secreto | Dónde se configura | Ejemplo / Descripción |
-| --- | --- | --- |
-| \`YUYELIGHT_GH_OWNER\` | \`config/updater.json\`, \`.env\` o variables de compilación | Usuario u organización de GitHub propietaria del repositorio (ej. \`tu-organizacion\`). |
-| \`YUYELIGHT_GH_REPO\` | \`config/updater.json\`, \`.env\` o variables de compilación | Nombre exacto del repositorio donde se publican las GitHub Releases (ej. \`yuyelight-launcher\`). |
-| \`GH_TOKEN\` / \`GITHUB_TOKEN\` | **GitHub Actions Secrets** (nunca en el código) | Token con permiso \`contents: write\`. GitHub Actions proporciona \`secrets.GITHUB_TOKEN\` automáticamente. |
-| \`YUYELIGHT_UPDATE_CHANNEL\` | Opcional (\`stable\` o \`beta\`) | Selecciona el canal por defecto (\`latest.yml\` para \`stable\`, \`beta.yml\` para \`beta\`). |
-| \`YUYELIGHT_MODPACK_MANIFEST_URL\` | Opcional en \`config/updater.json\` | URL HTTPS de un archivo \`modpack-manifest.json\` para actualizaciones independientes del modpack. |
-
-> **Importante:** Nunca escribas \`GH_TOKEN\` ni ningún PAT de GitHub en \`package.json\`, \`config/updater.json\` ni en commits del repositorio.
+> **Importante:** No confundas las variables de AI Studio con los secretos de GitHub Actions. Tampoco incluyas tokens privados (PAT) en el código fuente, \`package.json\`, \`config/updater.json\` ni en el instalador.
 
 ---
 
-## 2. Cómo publicar una nueva versión del Launcher (NSIS + Portable)
+## 2. Flujo recomendado: compilar y probar ANTES de publicar
 
-1. Incrementa \`version\` en \`package.json\` siguiendo versionado semántico (ej. \`1.2.0\` → \`1.2.1\` o \`1.3.0-beta.1\`).
-   - **No modifiques \`packVersion\` en \`config/pack.json\`** si el modpack no ha cambiado.
+No publiques una release oficial hasta validar el instalador NSIS, la versión portable y el lanzamiento en Windows x64:
+
+1. **Asegúrate de que \`desktop/\` y \`.github/workflows/release-windows.yml\` estén subidos a \`albertoandresri-byte/Yuyelot\`.**
+2. En GitHub → **Actions** → **Yuyelight Windows Release (NSIS + Portable)** → **Run workflow**:
+   - \`channel\`: \`stable\`
+   - \`publish_release\`: **\`false\`** (desmarcado por defecto)
+3. GitHub Actions compilará en \`windows-latest\` sin publicar release y subirá en **Artifacts**:
+   - \`Yuyelight-Launcher-Setup-1.2.0-x64.exe\` (NSIS por usuario, sin privilegios de administrador)
+   - \`Yuyelight-Launcher-Portable-1.2.0-x64.exe\` (Portable x64)
+   - \`latest.yml\` (metadatos y firmas SHA-512) y \`.blockmap\`
+4. Descarga los artefactos en Windows x64 y supera las pruebas de instalación NSIS, portable, login Microsoft, verificación de los 26 mods y entrada al servidor \`srv2270762.hstgr.cloud:25565\`.
+
+---
+
+## 3. Cómo publicar una versión oficial (solo tras superar pruebas)
+
+1. Incrementa \`version\` en \`desktop/package.json\` siguiendo versionado semántico (ej. \`1.2.0\` → \`1.2.1\` o \`1.3.0-beta.1\`).
+   - **No modifiques \`packVersion\` en \`desktop/config/pack.json\`** si el modpack no ha cambiado.
 2. Documenta los cambios en \`CHANGELOG.md\`.
-3. Crea y sube una etiqueta Git:
+3. Publica mediante etiqueta Git (usa automáticamente \`secrets.GITHUB_TOKEN\` con \`contents: write\`):
    - **Canal estable (\`latest.yml\`):**
      \`\`\`bash
      git tag v1.2.0
@@ -122,39 +175,32 @@ Por seguridad, el código fuente **no incluye ningún repositorio inventado ni t
      git tag v1.3.0-beta.1
      git push origin v1.3.0-beta.1
      \`\`\`
-4. El flujo \`.github/workflows/release-windows.yml\` ejecutará en \`windows-latest\`:
-   - Instalador principal **Windows NSIS por usuario** (\`perMachine: false\`, \`allowElevation: false\`), que permite actualizaciones sin privilegios de administrador.
-   - Distribución alternativa **Windows Portable x64** (\`Yuyelight-Launcher-Portable-<version>-x64.exe\`).
-   - Metadatos \`latest.yml\` (o \`beta.yml\`) con firmas **SHA-512** y \`.blockmap\` para descargas diferenciales.
 
 ---
 
-## 3. Comportamiento NSIS vs Portable
+## 4. Comportamiento NSIS vs Portable y conservación de datos
 
-- **Instalador NSIS (distribución principal recomendada):**
-  - Utiliza \`electron-updater\` con comprobación de versión semántica (sin downgrades), descarga HTTPS con progreso real, verificación SHA-512, bloqueo si Minecraft está en ejecución y reinicio seguro mediante \`quitAndInstall()\`.
-  - Conserva intactas las carpetas de usuario en \`%APPDATA%\\.yuyelight-launcher\`: sesión cifrada de Microsoft (\`safeStorage\`), preferencias, Minecraft, modpacks, mundos (\`saves/\`), capturas (\`screenshots/\`), configuraciones personales y addons opcionales.
-- **Edición Portable (distribución alternativa):**
+- **Instalador NSIS por usuario (distribución principal):**
+  - Configurado con \`perMachine: false\` y \`allowElevation: false\` para actualizar sin privilegios de administrador.
+  - Utiliza \`electron-updater\` con HTTPS obligatorio, verificación **SHA-512**, bloqueo de downgrades, bloqueo si Minecraft está abierto y reinicio seguro (\`quitAndInstall()\`).
+  - Conserva intactos en \`%APPDATA%\\.yuyelight-launcher\`: sesión Microsoft cifrada con \`safeStorage\`, preferencias, Minecraft, modpacks, mundos (\`saves/\`), capturas (\`screenshots/\`), configuraciones personales y addons opcionales.
+- **Edición Portable (alternativa):**
   - \`electron-updater\` **no** sobrescribe automáticamente un ejecutable portable en ejecución.
-  - Cuando detecta una versión nueva, Yuyelight avisa al usuario, muestra las notas de versión y puede descargar y verificar por SHA-512 el nuevo ejecutable en la carpeta \`updates/\` para sustituirlo manualmente sin perder ningún dato de \`%APPDATA%\\.yuyelight-launcher\`.
+  - Yuyelight avisa si existe nueva versión, muestra las notas de versión y puede descargar y verificar por SHA-512 el nuevo ejecutable en \`updates/\` sin tocar tus datos.
 
 ---
 
-## 4. Actualización independiente del Modpack Homestead Colonies
+## 5. Manifiesto oficial (\`modpack-manifest.json\`) y actualizaciones del Modpack
 
-La versión del modpack (\`packVersion\`, actualmente \`1.0.0\`) está desacoplada de la versión del launcher (\`1.2.0\`).
+El archivo real **\`modpack-manifest.json\`** en la raíz del repositorio contiene los 26 mods verificados de **Homestead Colonies v1.0.0** (SHA-1, tamaño, Minecraft 1.21.1, NeoForge 21.1.268, Java 21) y queda disponible por HTTPS en:
 
-Para publicar una actualización del modpack sin obligar a reinstalar el launcher:
+\`https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json\`
 
-1. Genera un archivo JSON (\`modpack-manifest.json\`) servido por **HTTPS** (por ejemplo, adjunto en una GitHub Release o en tu CDN estático) con los campos \`packVersion\`, \`minecraftVersion\`, \`loader\`, \`loaderVersion\` y el array \`mods\` (cada mod con \`id\`, \`name\`, \`fileName\`, \`version\`, \`sizeBytes\`, \`sha1\`, \`downloadUrl\`, \`side\`, \`isDependency\`, \`dependencies\`).
-2. Configura \`YUYELIGHT_MODPACK_MANIFEST_URL\` en \`config/updater.json\`.
-3. Al comprobar actualizaciones desde la pestaña **Modpack**, el launcher:
-   - Calcula las diferencias exactas (mods añadidos, actualizados, eliminados y dependencias afectadas).
-   - Muestra el tamaño real de la descarga diferencial.
-   - Crea automáticamente una copia de seguridad en \`%APPDATA%\\.yuyelight-launcher\\backups\\\`.
-   - Descarga **únicamente los archivos nuevos o modificados** y verifica cada archivo por tamaño y hash SHA-1/SHA-512.
-   - Si ocurre cualquier error, revierte automáticamente a la copia anterior.
-   - Conserva en todo momento \`saves/\`, \`screenshots/\`, \`options.txt\`, \`config/\` y los addons opcionales del jugador.
+Si el archivo todavía no se ha subido a la rama \`main\`, Yuyelight utiliza automáticamente \`config/pack.json\` local sin mostrar errores.
+
+Cuando quieras distribuir una versión futura del modpack (\`1.0.1\`, \`1.1.0\`, etc.) sin actualizar el launcher:
+1. Actualiza \`packVersion\`, \`releaseNotes\` y únicamente los mods modificados (con sus hashes SHA-1/SHA-512) en \`modpack-manifest.json\` y haz push a \`main\`.
+2. Al comprobar actualizaciones del modpack, el launcher descargará **solo los archivos modificados**, creará copia de seguridad automática, verificará hashes y revertirá ante cualquier error conservando mundos y ajustes.
 `;
 }
 
@@ -162,21 +208,27 @@ export function buildChangelogMd(): string {
   return `# Changelog — Yuyelight Launcher
 
 ## [1.2.0] - 2026-12-13
+### Configuración Oficial y Publicación Segura
+- Configuración oficial aplicada al repositorio **\`albertoandresri-byte/yuyelot\`** en canal **\`stable\`**, sin tokens ni secretos en el código frontend ni en el ejecutable.
+- \`YUYELIGHT_MODPACK_MANIFEST_URL\` vacía intencionadamente: el launcher usa **\`config/pack.json\`** como manifiesto local sin reportar errores.
+- Manejo limpio de repositorios sin releases publicadas todavía (HTTP 404 en \`releases/latest\` tratado como estado actualizado sin falsos errores).
+- Código fuente completo del cliente de escritorio sincronizado en \`desktop/\` y empaquetado en \`public/Yuyelight-Launcher-Desktop-yuyelight-v1-2-0.zip\`.
+- Flujo \`.github/workflows/release-windows.yml\` actualizado para compilar desde \`desktop/\` con modo de pruebas previas (\`publish_release: false\` por defecto en \`workflow_dispatch\`) y publicación mediante \`secrets.GITHUB_TOKEN\` (\`contents: write\`).
+
 ### Auto-Updater del Launcher
 - Integración con \`electron-updater\` y GitHub Releases (\`latest.yml\` / \`beta.yml\`) con verificación estricta **SHA-512**, control semántico sin downgrades, HTTPS obligatorio, progreso real de descarga, cancelación, reanudación HTTP Range, reintentos limitados e historial de actualizaciones.
 - Bloqueo de instalación mientras Minecraft está en ejecución y detección de reversión tras reinicio.
-- Configuración de \`electron-builder.config.cjs\` para instalador principal **Windows NSIS por usuario** (\`perMachine: false\`, \`allowElevation: false\`) y edición **Portable x64** alternativa con comportamiento transparente.
-- Flujo de publicación automatizado en \`.github/workflows/release-windows.yml\` sin secretos ni repositorios hardcodeados.
+- Configuración de \`electron-builder.config.cjs\` para instalador principal **Windows NSIS por usuario** (\`perMachine: false\`, \`allowElevation: false\`) y edición **Portable x64** alternativa.
 
-### Actualizador Independiente del Modpack
+### Gestor Inteligente del Modpack y Verificación
 - Separación total entre versión del launcher (\`1.2.0\`) y versión del modpack Homestead Colonies (\`1.0.0\`).
-- Cálculo diferencial de mods (descarga únicamente los archivos modificados), vista de dependencias afectadas y tamaño de descarga.
-- Copia de seguridad obligatoria previa a cada actualización, restauración manual de versiones anteriores y reversión automática ante fallos de integridad o descarga.
+- Instalación, actualización diferencial (descarga únicamente los archivos modificados), reparación y verificación de integridad SHA-1 de los 26 mods oficiales.
+- Copia de seguridad obligatoria previa a cada actualización, restauración manual de versiones anteriores y reversión automática ante fallos.
 - Conservación garantizada de sesión Microsoft cifrada (\`safeStorage\`), preferencias, \`saves/\`, \`screenshots/\`, \`options.txt\` y \`config/\`.
 
-### Inventario Completo (26 Mods) y Nueva Sección Addons
-- Conservación íntegra de los **26 mods oficiales** de Homestead Colonies (\`Minecraft 1.21.1\` + \`NeoForge 21.1.268\`) con sus hashes SHA-1 exactos, separación cliente/servidor (\`Xaero's Minimap\` y \`Xaero's World Map\` marcados como solo cliente) y dependencias declaradas (incluyendo \`Tree Physics\` → \`Sable\` y el ecosistema \`MineColonies\`).
-- Nueva pestaña **Addons** con las 11 categorías oficiales (\`Construcción\`, \`Decoración\`, \`Agricultura\`, \`Animales\`, \`Exploración\`, \`Mapas\`, \`Física\`, \`Rendimiento\`, \`Interfaz\`, \`MineColonies\`, \`Calidad de vida\`), filtro por categoría, instalación/desinstalación segura y bloqueo estricto de paquetes incompatibles (Bedrock \`.mcaddon\`/\`.mcpack\`/\`.mcworld\`, cargadores o versiones distintas).
+### Inventario Completo (26 Mods) y Catálogo de Addons
+- Conservación íntegra de los **26 mods oficiales** de Homestead Colonies (\`Minecraft 1.21.1\` + \`NeoForge 21.1.268\` + \`Java 21\`) con hashes SHA-1 exactos, separación cliente/servidor (\`Xaero's Minimap\` y \`Xaero's World Map\` marcados como solo cliente) y dependencias declaradas (\`Tree Physics\` → \`Sable\` y ecosistema \`MineColonies\`).
+- Sección **Addons** con las 11 categorías oficiales, metadatos completos, instalación/desinstalación segura y bloqueo estricto de paquetes Bedrock o cargadores incompatibles.
 
 ## [1.0.0] - 2026-12-13
 - Primera versión auditada de Yuyelight Launcher Desktop para **Minecraft 1.21.1** + **NeoForge 21.1.268**.

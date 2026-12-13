@@ -1,0 +1,8 @@
+{
+  "provider": "github",
+  "githubOwner": "albertoandresri-byte",
+  "githubRepo": "yuyelot",
+  "channel": "stable",
+  "autoUpdateEnabled": true,
+  "modpackManifestUrl": "https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json"
+}

@@ -7,8 +7,8 @@
  */
 
 export function buildElectronBuilderConfigCjs(): string {
-  return `const owner = (process.env.YUYELIGHT_GH_OWNER || '').trim();
-const repo = (process.env.YUYELIGHT_GH_REPO || '').trim();
+  return `const owner = (process.env.YUYELIGHT_GH_OWNER || 'albertoandresri-byte').trim();
+const repo = (process.env.YUYELIGHT_GH_REPO || 'yuyelot').trim();
 const channel = (process.env.YUYELIGHT_UPDATE_CHANNEL || 'stable').trim().toLowerCase();
 
 const publishConfig =
@@ -242,7 +242,9 @@ function fetchTextSecure(url, allowLocalhostForTests = false, redirects = 0) {
         }
         if (res.statusCode !== 200) {
           res.resume();
-          return reject(new Error('[UPDATER] HTTP ' + res.statusCode + ' consultando ' + path.basename(parsed.pathname)));
+          const httpErr = new Error('[UPDATER] HTTP ' + res.statusCode + ' consultando ' + path.basename(parsed.pathname));
+          httpErr.statusCode = res.statusCode;
+          return reject(httpErr);
         }
         let body = '';
         res.setEncoding('utf8');
@@ -450,8 +452,8 @@ function createUpdaterManager({
   function resolveFeedConfig(channelOverride) {
     const channel = channelOverride || state.channel || 'stable';
     const feedBaseUrl = (updaterConfig.feedBaseUrl || process.env.YUYELIGHT_UPDATE_FEED_URL || '').trim();
-    const owner = (updaterConfig.githubOwner || process.env.YUYELIGHT_GH_OWNER || '').trim();
-    const repo = (updaterConfig.githubRepo || process.env.YUYELIGHT_GH_REPO || '').trim();
+    const owner = (updaterConfig.githubOwner || process.env.YUYELIGHT_GH_OWNER || 'albertoandresri-byte').trim();
+    const repo = (updaterConfig.githubRepo || process.env.YUYELIGHT_GH_REPO || 'yuyelot').trim();
     return { channel, feedBaseUrl, owner, repo };
   }
 
@@ -534,6 +536,14 @@ function createUpdaterManager({
         });
       } catch (err) {
         const msg = err && err.message ? err.message : String(err);
+        if (/404|No published versions|Cannot find latest\.yml|Cannot find beta\.yml/i.test(msg)) {
+          logLine('NO_PUBLISHED_RELEASE_YET (electron-updater) repo=' + cfg.owner + '/' + cfg.repo);
+          return emit({
+            status: 'up-to-date',
+            availableVersion: null,
+            message: 'Yuyelight está actualizado (v' + currentVersion + '). Todavía no hay releases publicadas en ' + cfg.owner + '/' + cfg.repo + '.',
+          });
+        }
         logLine('CHECK_ERROR (electron-updater): ' + msg);
         return emit({ status: 'error', error: msg, message: 'No se pudo consultar GitHub Releases: ' + msg });
       }
@@ -581,6 +591,15 @@ function createUpdaterManager({
         });
       } catch (err) {
         lastErr = err;
+        if (err && err.statusCode === 404 && !cfg.feedBaseUrl) {
+          logLine('NO_PUBLISHED_RELEASE_YET (404) repo=' + cfg.owner + '/' + cfg.repo);
+          return emit({
+            status: 'up-to-date',
+            availableVersion: null,
+            releaseNotes: '',
+            message: 'Yuyelight está actualizado (v' + currentVersion + '). Todavía no hay releases publicadas en ' + cfg.owner + '/' + cfg.repo + '.',
+          });
+        }
         if (attempt < 3) await new Promise((r) => setTimeout(r, 400 * attempt));
       }
     }

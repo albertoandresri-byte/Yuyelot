@@ -51,7 +51,7 @@ export function ServerSettings({
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [lastUpdateCheckAt, setLastUpdateCheckAt] = useState<string | null>(null);
   const [updateCheckStatus, setUpdateCheckStatus] = useState<string>(
-    'Yuyelight está actualizado (v1.2.0). Configura el propietario y repositorio GitHub para consultar GitHub Releases.'
+    'Yuyelight v1.2.0 configurado con albertoandresri-byte/yuyelot (canal stable) y modpack-manifest.json oficial.'
   );
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
@@ -60,8 +60,8 @@ export function ServerSettings({
     setCheckingUpdates(true);
     const now = new Date().toISOString();
     setLastUpdateCheckAt(now);
-    const owner = (config.githubOwner || '').trim();
-    const repo = (config.githubRepo || '').trim();
+    const owner = (config.githubOwner || 'albertoandresri-byte').trim();
+    const repo = (config.githubRepo || 'yuyelot').trim();
     const channel: UpdateChannel = config.updateChannel === 'beta' ? 'beta' : 'stable';
     const currentVer = config.launcherVersion || '1.2.0';
 
@@ -76,6 +76,20 @@ export function ServerSettings({
     try {
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases${channel === 'beta' ? '' : '/latest'}`;
       const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+      if (res.status === 404) {
+        setUpdateCheckStatus(
+          `Yuyelight está actualizado (v${currentVer} · canal ${channel}). Todavía no hay releases publicadas en ${owner}/${repo}.`
+        );
+        onRecordUpdateHistory({
+          scope: 'launcher',
+          fromVersion: currentVer,
+          toVersion: currentVer,
+          channel,
+          status: 'checked',
+          summary: `Repositorio ${owner}/${repo} verificado (0 releases publicadas todavía).`,
+        });
+        return;
+      }
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} consultando GitHub Releases`);
       }
@@ -402,13 +416,13 @@ export function ServerSettings({
 
               <label className="space-y-1.5 sm:col-span-2">
                 <span className="text-xs text-[#A699BC]">
-                  URL HTTPS del manifiesto del modpack (actualización independiente)
+                  URL HTTPS del manifiesto del modpack (YUYELIGHT_MODPACK_MANIFEST_URL)
                 </span>
                 <input
                   type="url"
                   value={config.modpackManifestUrl || ''}
                   onChange={(e) => onChangeConfig({ modpackManifestUrl: e.target.value })}
-                  placeholder="https://.../modpack-manifest.json"
+                  placeholder="https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json"
                   className="w-full rounded-xl border border-white/10 bg-[#0F0C16] px-3.5 py-2 text-xs font-mono text-[#FAF6EE] placeholder-[#6E6382] focus:border-[#E5C57F] focus:outline-none"
                 />
               </label>

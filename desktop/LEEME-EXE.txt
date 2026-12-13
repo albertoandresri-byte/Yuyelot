@@ -1,0 +1,23 @@
+YUYELIGHT LAUNCHER — Yuyelight (Versión Escritorio 1.2.0)
+====================================================================
+
+Launcher:    v1.2.0 (auto-actualizable en edición NSIS con electron-updater)
+Modpack:     Homestead Colonies v1.0.0 (actualización independiente)
+Servidor:    srv2270762.hstgr.cloud:25565
+Minecraft:   1.21.1 (NeoForge 21.1.268)
+Mods:        26 mods oficiales verificados con SHA-1 y tamaño
+Cuenta:      Microsoft oficial (cifrada con Electron safeStorage)
+
+AUTO-UPDATER, MODPACK INDEPENDIENTE Y ADDONS
+--------------------------------------------
+• Distribución principal: Windows NSIS por usuario (perMachine: false, sin permisos de administrador).
+• Distribución alternativa: Windows Portable x64 (electron-updater no reemplaza automáticamente el portable).
+• Consulta docs/PUBLICACION-VERSIONES.md para configurar YUYELIGHT_GH_OWNER, YUYELIGHT_GH_REPO y GH_TOKEN.
+• Las actualizaciones del launcher y del modpack conservan siempre tu sesión Microsoft, preferencias,
+  mundos (saves/), capturas (screenshots/), options.txt, config/ y addons opcionales.
+
+USO RAPIDO EN WINDOWS (SIN INSTALAR NODE.JS NI JAVA)
+----------------------------------------------------
+• Para abrir el launcher: doble clic en "Iniciar-Yuyelight-Launcher.bat".
+• Para generar el instalador NSIS y el portable .exe (x64):
+  doble clic en "Crear-Instalador-EXE.bat" (los .exe se guardan en la carpeta "dist").

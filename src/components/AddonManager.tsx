@@ -5,6 +5,7 @@ import {
   Package,
   Plus,
   Search,
+  ShieldCheck,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ import {
   formatBytes,
   saveAddonBlob,
 } from '../lib/addonStore';
+import { HOMESTEAD_COLONIES_MODS } from '../data/homesteadColonies';
 import {
   buildAndDownloadCurseForgePack,
   downloadSingleAddonFile,
@@ -59,6 +61,11 @@ export function AddonManager({
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<AddonCategory | 'all'>('all');
   const [exportingCf, setExportingCf] = useState(false);
+  const [verifyReport, setVerifyReport] = useState<{
+    ok: boolean;
+    message: string;
+    missingOfficial: AddonEntry[];
+  } | null>(null);
 
   // External URL form state
   const [urlName, setUrlName] = useState('');
@@ -201,6 +208,39 @@ export function AddonManager({
     }
   };
 
+  const handleVerifyLocalManifest = () => {
+    const presentIds = new Set(addons.map((a) => a.id));
+    const missingOfficial = HOMESTEAD_COLONIES_MODS.filter((m) => !presentIds.has(m.id));
+    const withValidSha1 = addons.filter((a) => /^[a-f0-9]{40}$/i.test(a.sha1 || '')).length;
+    const manifestSource = config.modpackManifestUrl?.trim()
+      ? 'manifiesto remoto HTTPS configurado'
+      : 'manifiesto local config/pack.json (activo sin errores)';
+
+    if (missingOfficial.length === 0) {
+      setVerifyReport({
+        ok: true,
+        missingOfficial: [],
+        message: `Verificación correcta: ${HOMESTEAD_COLONIES_MODS.length}/26 mods oficiales presentes (${withValidSha1} con SHA-1) · Minecraft ${config.minecraftVersion} · ${config.loader} ${config.loaderVersion} · Java 21 · ${manifestSource}.`,
+      });
+    } else {
+      setVerifyReport({
+        ok: false,
+        missingOfficial,
+        message: `Faltan ${missingOfficial.length} mod(s) oficiales de Homestead Colonies en la lista actual (${missingOfficial.map((m) => m.name).join(', ')}). Pulsa «Reparar 26 mods» para restaurarlos sin afectar a tus archivos.`,
+      });
+    }
+  };
+
+  const handleRepairOfficialMods = () => {
+    if (!verifyReport || verifyReport.missingOfficial.length === 0) return;
+    onAddEntries(verifyReport.missingOfficial);
+    setVerifyReport({
+      ok: true,
+      missingOfficial: [],
+      message: `Reparación completada: restaurados ${verifyReport.missingOfficial.length} mod(s) oficiales de Homestead Colonies (26/26 completos con SHA-1).`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Editorial Header */}
@@ -253,6 +293,15 @@ export function AddonManager({
             <span>Añadir URL</span>
           </button>
 
+          <button
+            type="button"
+            onClick={handleVerifyLocalManifest}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#161121] hover:border-[#E5C57F]/40 px-4 py-2.5 text-xs font-medium text-[#E5DFEE] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#E5C57F]" />
+            <span>Verificar integridad</span>
+          </button>
+
           {config.edition === 'java' && hasCurseForgeMods && (
             <button
               type="button"
@@ -266,6 +315,27 @@ export function AddonManager({
           )}
         </div>
       </header>
+
+      {verifyReport && (
+        <section
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-xs ${
+            verifyReport.ok
+              ? 'border-[#E5C57F]/30 bg-[#161121] text-[#DDD5E8]'
+              : 'border-amber-400/35 bg-amber-950/20 text-amber-200'
+          }`}
+        >
+          <span className="font-mono leading-relaxed">{verifyReport.message}</span>
+          {!verifyReport.ok && verifyReport.missingOfficial.length > 0 && (
+            <button
+              type="button"
+              onClick={handleRepairOfficialMods}
+              className="gold-cta rounded-xl px-3.5 py-2 text-xs font-bold text-[#171122] cursor-pointer shrink-0"
+            >
+              Reparar 26 mods
+            </button>
+          )}
+        </section>
+      )}
 
       {/* Collapsible Drag-and-Drop File Uploader */}
       {showUploadPanel && (

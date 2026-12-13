@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuyelight Launcher — Yuyelight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0c16;
+      --rail: #130e1c;
+      --card: #161121;
+      --card-hi: #231b33;
+      --gold: #e5c57f;
+      --ivory: #faf6ee;
+      --muted: #9d90b2;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ivory);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .titlebar {
+      height: 34px;
+      background: #0c0913;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 14px;
+      -webkit-app-region: drag;
+      flex-shrink: 0;
+    }
+    .titlebar-brand { font-size: 12px; color: #c8b899; font-weight: 600; letter-spacing: 0.06em; }
+    .win-controls { display: flex; gap: 4px; -webkit-app-region: no-drag; }
+    .win-btn {
+      width: 30px; height: 24px; border: 0; background: transparent;
+      color: #a699bc; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .win-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .win-btn.close:hover { background: #dc2626; color: #fff; }
+
+    .workspace { display: flex; flex: 1; min-height: 0; }
+    .rail {
+      width: 82px; background: var(--rail); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 18px 8px; flex-shrink: 0;
+    }
+    .monogram { font-family: "Playfair Display", Georgia, serif; font-size: 30px; font-weight: 700; color: var(--gold); cursor: pointer; }
+    .nav-group { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 20px; }
+    .nav-btn {
+      width: 100%; border: 0; background: transparent; color: #8a7f9b;
+      padding: 10px 4px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 600;
+    }
+    .nav-btn:hover { color: var(--ivory); background: rgba(255,255,255,0.04); }
+    .nav-btn.active { background: var(--card-hi); color: var(--gold); }
+    .main { flex: 1; overflow-y: auto; padding: 26px 36px 32px; }
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    .serif { font-family: "Playfair Display", Georgia, serif; }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+    .kicker { font-size: 11px; letter-spacing: 0.16em; color: #c8b899; text-transform: uppercase; margin-bottom: 6px; }
+    .hero-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; gap: 16px; }
+    .hero-head h1 { font-size: 38px; line-height: 1.06; }
+    .hero-head h1 em { display: block; color: var(--gold); font-style: italic; font-weight: 500; }
+
+    .update-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: #1b1529;
+      border: 1px solid rgba(229,197,127,0.34);
+    }
+    .update-banner.visible { display: block; }
+
+    .showcase {
+      border-radius: 18px; border: 1px solid rgba(229,197,127,0.18);
+      background: var(--card); overflow: hidden; margin-bottom: 18px;
+    }
+    .banner {
+      position: relative; min-height: 290px; padding: 34px 40px;
+      background-image: linear-gradient(90deg, rgba(19,14,29,0.94) 0%, rgba(23,17,38,0.72) 55%, rgba(23,17,38,0.25) 100%), url('../assets/banner.jpg');
+      background-size: cover; background-position: center;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .banner h2 { font-size: 50px; line-height: 0.98; margin: 10px 0 14px; }
+    .banner h2 em { display: block; color: var(--gold); font-style: italic; font-weight: 500; }
+    .banner p { color: #ded6e8; font-size: 14px; line-height: 1.6; max-width: 420px; }
+    .banner-meta { margin-top: 16px; font-size: 12px; color: var(--gold); }
+
+    .dock {
+      border-top: 1px solid var(--border); background: #140f1e;
+      padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .play-btn {
+      border: 0; border-radius: 12px; padding: 14px 52px; cursor: pointer;
+      background: linear-gradient(135deg, #f3dfad 0%, #dfc078 52%, #c99f51 100%);
+      color: #171122; font-weight: 800; font-size: 14px; letter-spacing: 0.14em;
+      box-shadow: 0 10px 26px -10px rgba(229,197,127,0.5);
+    }
+    .play-btn:hover { filter: brightness(1.06); }
+    .play-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .progress-box {
+      padding: 12px 28px 16px; background: #100c18; border-top: 1px solid rgba(229,197,127,0.16);
+      display: none;
+    }
+    .progress-box.visible { display: block; }
+    .progress-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+    .bar-bg { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.2s ease; }
+
+    .grid-2 { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; }
+    .grid-addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .ip-box { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 18px; }
+    .btn-ghost {
+      border: 1px solid rgba(229,197,127,0.28); background: #1f182e; color: var(--gold);
+      border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { background: #2b2140; }
+    .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold {
+      border: 0; border-radius: 10px; padding: 8px 16px; font-size: 12px; font-weight: 700;
+      cursor: pointer; background: linear-gradient(135deg, #f3dfad 0%, #dfc078 100%); color: #171122;
+    }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .text-input {
+      width: 100%; background: #0f0c16; border: 1px solid var(--border); color: var(--ivory);
+      border-radius: 10px; padding: 9px 12px; font-size: 12px; font-family: inherit;
+    }
+    .text-input:focus { outline: none; border-color: rgba(229,197,127,0.45); }
+
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .cat-btn {
+      border: 1px solid var(--border); background: #161121; color: #a79ab9;
+      border-radius: 8px; padding: 6px 11px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active { border-color: rgba(229,197,127,0.45); background: #231b33; color: var(--gold); }
+
+    .addon-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .addon-head { display: flex; gap: 12px; align-items: flex-start; }
+    .addon-thumb {
+      width: 48px; height: 48px; border-radius: 10px; border: 1px solid rgba(229,197,127,0.22);
+      object-fit: cover; flex-shrink: 0; background: #120d1c;
+    }
+
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px;
+    }
+    .list-row:last-child { border-bottom: 0; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .auth-box {
+      background: #0f0c16; border: 1px solid rgba(229,197,127,0.35);
+      border-radius: 12px; padding: 14px;
+    }
+    .diag-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+    }
+    .diag-item:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <span class="titlebar-brand">Yuyelight Launcher</span>
+    <div class="win-controls">
+      <button class="win-btn" onclick="window.yuyelight.windowAction('minimize')">—</button>
+      <button class="win-btn" onclick="window.yuyelight.windowAction('maximize')">□</button>
+      <button class="win-btn close" onclick="window.yuyelight.windowAction('close')">×</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="rail">
+      <div style="width:100%; text-align:center;">
+        <div class="monogram" onclick="switchTab('inicio')">Y✦</div>
+        <div class="nav-group">
+          <button id="nav-inicio" class="nav-btn active" onclick="switchTab('inicio')"><span>⌂</span><span>Inicio</span></button>
+          <button id="nav-modpack" class="nav-btn" onclick="switchTab('modpack')"><span>▤</span><span>Modpack</span></button>
+          <button id="nav-addons" class="nav-btn" onclick="switchTab('addons')"><span>✦</span><span>Addons</span></button>
+          <button id="nav-novedades" class="nav-btn" onclick="switchTab('novedades')"><span>☰</span><span>Novedades</span></button>
+        </div>
+      </div>
+      <div style="width:100%; text-align:center;">
+        <button id="nav-ajustes" class="nav-btn" onclick="switchTab('ajustes')"><span>⚙</span><span>Ajustes</span></button>
+        <div id="rail-ver" class="mono" style="font-size:10px; color:#675c7a; margin-top:8px;">1.2.0</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <!-- INICIO -->
+        <section id="view-inicio" class="view active">
+          <div id="update-banner" class="update-banner">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
+              <div>
+                <div class="kicker" style="color:#e5c57f; margin-bottom:4px;">Actualización de Yuyelight disponible</div>
+                <div id="upd-banner-title" class="serif" style="font-size:20px;">Nueva versión disponible</div>
+                <div id="upd-banner-notes" style="font-size:12px; color:#c8bdd9; margin-top:6px; white-space:pre-line;"></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-shrink:0;">
+                <button id="upd-download-btn" class="btn-gold" onclick="handleDownloadUpdate()">Descargar</button>
+                <button id="upd-cancel-btn" class="btn-ghost" style="display:none;" onclick="handleCancelUpdate()">Cancelar</button>
+                <button id="upd-install-btn" class="btn-gold" style="display:none;" onclick="handleInstallUpdate()">Reiniciar e instalar</button>
+                <button id="upd-postpone-btn" class="btn-ghost" onclick="postponeUpdateBanner()">Posponer</button>
+              </div>
+            </div>
+            <div id="upd-banner-bar-wrap" style="display:none; margin-top:12px;">
+              <div class="progress-row"><span id="upd-banner-msg">Descargando...</span><span id="upd-banner-pct" class="mono" style="color:#e5c57f;">0%</span></div>
+              <div class="bar-bg"><div id="upd-banner-fill" class="bar-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="hero-head">
+            <div>
+              <div class="kicker">Tu próxima historia empieza aquí</div>
+              <h1 class="serif">Un hogar.<em>Un nuevo mundo.</em></h1>
+            </div>
+            <div class="mono" style="font-size:12px; color:#9d90b2;">Temporada <strong style="color:#e5c57f;">01</strong> · 2026</div>
+          </div>
+
+          <div class="showcase">
+            <div class="banner">
+              <div>
+                <div class="kicker" style="color:#e5c57f;">✦ Modpack de la comunidad</div>
+                <h2 id="hero-title" class="serif">Yuyelight</h2>
+                <p>Levanta tu hogar. Da forma a tu colonia.<br />Escribe la historia junto a los tuyos.</p>
+                <div id="hero-meta" class="banner-meta mono">Minecraft 1.21.1 | NeoForge 21.1.268</div>
+              </div>
+              <div style="text-align:right; font-size:11px; letter-spacing:0.15em; color:#d7cbe8;">
+                <span class="mono" style="color:#e5c57f; font-weight:700;">01</span> — Valle de Yuyelight
+              </div>
+            </div>
+
+            <div class="dock">
+              <div>
+                <div style="font-size:11px; color:#9d90b2;">Instancia preparada</div>
+                <div id="dock-instance" class="serif" style="font-size:18px; font-weight:600;">Yuyelight-1.0.0</div>
+                <div id="dock-account" class="mono" style="font-size:11px; color:#e5c57f; margin-top:2px;">Cuenta Microsoft (Oficial)</div>
+              </div>
+              <button id="play-btn" class="play-btn" onclick="handleLaunch()">JUGAR ▶</button>
+              <div id="dock-specs" class="mono" style="font-size:12px; color:#b8aec8;">Java 21 | 26 mods</div>
+            </div>
+
+            <div id="progress-box" class="progress-box">
+              <div class="progress-row">
+                <span id="prog-stage">Preparando...</span>
+                <span id="prog-pct" class="mono" style="color:#e5c57f;">0%</span>
+              </div>
+              <div class="bar-bg"><div id="prog-fill" class="bar-fill"></div></div>
+              <div id="prog-detail" class="mono" style="font-size:11px; color:#9d90b2; margin-top:6px;"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="kicker">Conecta con la colonia</div>
+              <div class="ip-box">
+                <div>
+                  <div style="font-size:11px; color:#8a7f9b;">Dirección del servidor</div>
+                  <div id="server-ip-text" class="mono" style="font-size:15px; font-weight:600; margin-top:4px;">srv2270762.hstgr.cloud:25565</div>
+                </div>
+                <button id="copy-ip-btn" class="btn-ghost" onclick="copyIp()">Copiar</button>
+              </div>
+              <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; font-size:11px; color:#9d90b2;">
+                <span id="launcher-modpack-versions" class="mono">Launcher v1.2.0 · Modpack v1.0.0</span>
+                <button class="btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="window.yuyelight.openInstanceFolder()">Abrir carpeta mods</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="kicker">Diario de la colonia</div>
+              <h3 class="serif" style="font-size:20px; margin-bottom:10px;">Noticias del reino</h3>
+              <div id="home-news-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MODPACK -->
+        <section id="view-modpack" class="view">
+          <div class="hero-head">
+            <div>
+              <div class="kicker">Actualizador independiente · Verificación SHA-1</div>
+              <h1 class="serif">Modpack de <em>la colonia</em></h1>
+              <div id="mods-summary" class="mono" style="font-size:12px; color:#e5c57f; margin-top:6px;">26 mods oficiales</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="mp-check-btn" class="btn-ghost" onclick="handleCheckModpackUpdate()">Comprobar actualización</button>
+              <button id="mp-repair-btn" class="btn-ghost" onclick="handleRepairModpack()">Verificar / Reparar 26 mods</button>
+              <button class="btn-ghost" onclick="window.yuyelight.openInstanceFolder()">Abrir carpeta</button>
+            </div>
+          </div>
+
+          <div id="mp-update-panel" class="panel" style="display:none; margin-bottom:16px; border-color:rgba(229,197,127,0.34);"></div>
+
+          <div class="panel" id="mods-list" style="margin-bottom:16px;"></div>
+
+          <div class="panel">
+            <div class="kicker">Seguridad de la instancia</div>
+            <h3 class="serif" style="font-size:20px; margin-bottom:8px;">Copias de seguridad del modpack</h3>
+            <div style="font-size:12px; color:#9d90b2; margin-bottom:10px;">Antes de cada actualización del modpack se crea una copia automática conservando tus mundos, capturas y ajustes.</div>
+            <div id="mp-backups-list" style="font-size:12px; color:#8a7f9b;">Todavía no hay copias de seguridad anteriores.</div>
+          </div>
+        </section>
+
+        <!-- ADDONS -->
+        <section id="view-addons" class="view">
+          <div class="hero-head">
+            <div>
+              <div class="kicker">Catálogo compatible con Minecraft 1.21.1 · NeoForge</div>
+              <h1 class="serif">Addons de <em>la comunidad</em></h1>
+              <div style="font-size:12px; color:#9d90b2; margin-top:6px;">Extensiones opcionales verificadas. Bloquea automáticamente archivos Bedrock o cargadores incompatibles.</div>
+            </div>
+            <div style="width:260px;">
+              <input id="addons-search" class="text-input" placeholder="Buscar addon por nombre o autor..." oninput="renderAddons()" />
+            </div>
+          </div>
+          <div id="addons-cats" class="cat-bar"></div>
+          <div id="addons-feedback" class="mono" style="font-size:11px; color:#e5c57f; margin-bottom:12px; display:none;"></div>
+          <div id="addons-grid" class="grid-addons"></div>
+        </section>
+
+        <!-- NOVEDADES -->
+        <section id="view-novedades" class="view">
+          <div class="hero-head">
+            <div>
+              <div class="kicker">Diario de la colonia</div>
+              <h1 class="serif">Noticias del <em>reino</em></h1>
+            </div>
+          </div>
+          <div class="panel" id="full-news-list"></div>
+        </section>
+
+        <!-- AJUSTES -->
+        <section id="view-ajustes" class="view">
+          <div class="hero-head">
+            <div>
+              <div class="kicker">Cuenta oficial, auto-updater, rendimiento y diagnóstico</div>
+              <h1 class="serif">Ajustes del <em>lanzador</em></h1>
+            </div>
+          </div>
+          <div class="grid-2" style="align-items:start;">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="panel">
+                <div class="field">
+                  <label>Autenticación oficial de Minecraft Java (modo offline desactivado)</label>
+                  <div class="auth-box">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                      <div>
+                        <div style="font-size:13px; font-weight:600; color:#faf6ee;">Cuenta Microsoft</div>
+                        <div id="ms-account-status" class="mono" style="font-size:11px; color:#e5c57f; margin-top:3px;">No iniciada (se abrirá al pulsar Jugar)</div>
+                      </div>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn-ghost" onclick="handleMsLogin()">Iniciar / Cambiar</button>
+                        <button id="ms-logout-btn" class="btn-ghost" style="display:none;" onclick="handleMsLogout()">Cerrar</button>
+                      </div>
+                    </div>
+                    <div id="ms-storage-note" class="mono" style="font-size:10px; color:#8a7f9b; margin-top:8px;">
+                      Protección de credenciales: Electron safeStorage
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Memoria RAM asignada: <strong id="ram-label" class="mono" style="color:#e5c57f;">4 GB</strong></label>
+                  <input id="ram-range" type="range" min="2" max="16" step="1" value="4" style="width:100%; accent-color:#e5c57f;" oninput="document.getElementById('ram-label').textContent=this.value+' GB'" onchange="persistPrefs()" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#faf6ee;">
+                    <input id="autoconnect-chk" type="checkbox" checked style="accent-color:#e5c57f;" onchange="persistPrefs()" />
+                    <span>Entrar automáticamente a <span class="mono" style="color:#e5c57f;">srv2270762.hstgr.cloud:25565</span> (--quickPlayMultiplayer)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+                  <div>
+                    <div class="kicker" style="margin-bottom:2px;">Auto-Updater · electron-updater</div>
+                    <h3 class="serif" style="font-size:20px;">Actualizaciones de Yuyelight</h3>
+                  </div>
+                  <button id="upd-check-btn" class="btn-ghost" onclick="handleCheckUpdates()">Buscar actualizaciones</button>
+                </div>
+                <div id="upd-settings-summary" class="mono" style="font-size:11px; color:#e5c57f; margin-bottom:10px;">Yuyelight v1.2.0</div>
+                <div id="upd-settings-msg" style="font-size:12px; color:#c8bdd9; margin-bottom:12px;">Listo para comprobar actualizaciones.</div>
+                <div class="field">
+                  <label>Canal de actualizaciones</label>
+                  <div style="display:flex; gap:8px;">
+                    <button id="ch-stable-btn" class="cat-btn active" onclick="setUpdateChannel('stable')">Estable (latest.yml)</button>
+                    <button id="ch-beta-btn" class="cat-btn" onclick="setUpdateChannel('beta')">Beta opcional (beta.yml)</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#faf6ee;">
+                    <input id="autoupdate-chk" type="checkbox" checked style="accent-color:#e5c57f;" onchange="persistUpdaterSettings()" />
+                    <span>Comprobar actualizaciones automáticamente al iniciar</span>
+                  </label>
+                </div>
+                <div class="field" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <div>
+                    <label>GitHub Owner (YUYELIGHT_GH_OWNER)</label>
+                    <input id="gh-owner-input" class="text-input mono" placeholder="Sin configurar" onchange="persistUpdaterSettings()" />
+                  </div>
+                  <div>
+                    <label>GitHub Repo (YUYELIGHT_GH_REPO)</label>
+                    <input id="gh-repo-input" class="text-input mono" placeholder="Sin configurar" onchange="persistUpdaterSettings()" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Manifiesto remoto del modpack (HTTPS opcional — vacío usa config/pack.json local)</label>
+                  <input id="mp-url-input" class="text-input mono" placeholder="Vacío intencionadamente (manifiesto local config/pack.json)" onchange="persistUpdaterSettings()" />
+                </div>
+                <div id="upd-last-check" class="mono" style="font-size:10px; color:#8a7f9b; margin-bottom:10px;">Última comprobación: pendiente</div>
+                <div style="border-top:1px solid var(--border); padding-top:10px;">
+                  <div style="font-size:11px; color:#c8b899; margin-bottom:6px;">Historial de actualizaciones</div>
+                  <div id="upd-history-list" style="font-size:11px; color:#8a7f9b;">Sin actualizaciones registradas todavía.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+                <div>
+                  <div class="kicker" style="margin-bottom:2px;">Comprobación técnica</div>
+                  <h3 class="serif" style="font-size:20px;">Diagnóstico del sistema</h3>
+                </div>
+                <button id="diag-btn" class="btn-ghost" onclick="runDiag()">Ejecutar diagnóstico</button>
+              </div>
+              <div id="diag-results" style="font-size:12px; color:#9d90b2;">
+                Pulsa «Ejecutar diagnóstico» para comprobar Java 21, autenticación Microsoft, NeoForge 21.1.268, integridad SHA-1 de los 26 mods y conexión TCP a srv2270762.hstgr.cloud:25565.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const NEWS = [{"id":"yuyelight-1-2-0-updater","dateLabel":"13 DIC","category":"Actualización 1.2.0","title":"Yuyelight Launcher 1.2.0: autoactualización y catálogo Addons","summary":"El lanzador ahora se actualiza desde dentro de la app con electron-updater, separa la versión del modpack y estrena la sección Addons.","body":["Yuyelight Launcher 1.2.0 incorpora actualización automática mediante GitHub Releases (canal estable y beta opcional) con verificación SHA-512, conservando intactos tu sesión Microsoft, mundos, capturas y configuraciones.","Las actualizaciones del modpack Homestead Colonies (v1.0.0) funcionan de forma independiente al lanzador: solo descargan los archivos modificados, crean copia de seguridad automática y permiten restaurar la versión anterior si algo falla.","Además, se mantienen intactos los 26 mods oficiales en Minecraft 1.21.1 · NeoForge 21.1.268 y se añade la nueva pestaña Addons con comprobación de compatibilidad antes de instalar."]},{"id":"homestead-launch","dateLabel":"13 DIC","category":"Lanzamiento","title":"Homestead Colonies llega a Yuyelight","summary":"El servidor oficial abre sus puertas con MineColonies, Farmer’s Delight, Let’s Do y 26 mods verificados en NeoForge 21.1.268.","body":["Ya está disponible la temporada 01 de Homestead Colonies en Minecraft 1.21.1 con NeoForge 21.1.268. Todo el paquete ha sido ajustado para ofrecer una experiencia cooperativa centrada en construir aldeas vivas, rutas comerciales y granjas artesanales.","Pulsa Jugar desde la pantalla de inicio para descargar el lanzador automático: instalará NeoForge 21.1.268 si aún no lo tienes, sincronizará los 26 mods exactos en una carpeta aislada y añadirá el servidor srv2270762.hstgr.cloud:25565 a tu lista de Multijugador.","Si prefieres usar CurseForge App o Prism Launcher, también puedes exportar el paquete oficial desde el menú de descarga rápida e importarlo en un clic."]},{"id":"colony-guide","dateLabel":"11 DIC","category":"Guía de colonos","title":"Primeros pasos: funda tu colonia y conecta Waystones","summary":"Consejos rápidos sobre TownTalk, Structurize, Waystones y cómo aprovechar Nature’s Compass para elegir el mejor valle.","body":["Antes de colocar tu Ayuntamiento de MineColonies, usa Nature’s Compass para localizar un bioma de pradera alpina (Let’s Do: Meadow) o un valle amplio con recursos cercanos.","Activa el mapa del mundo con la tecla M (Xaero’s World Map) y guarda puntos de referencia con B para coordinar caminos y Waystones entre colonias vecinas.","Recuerda asignar al menos 4 GB de RAM en Ajustes para disfrutar de una carga fluida de estructuras, física de árboles (Tree Physics) y voces de ciudadanos (TownTalk)."]},{"id":"new-world-awaits","dateLabel":"01 DIC","category":"Comunidad","title":"Un nuevo mundo espera a sus colonos","summary":"Normas de convivencia del Valle de Yuyelight, respeto entre asentamientos y comercio compartido.","body":["El Valle de Yuyelight está pensado como un mundo compartido a largo plazo donde cada jugador o grupo puede levantar su propia villa sin miedo a perder su progreso.","Respeta siempre el perímetro protegido de las colonias vecinas, replanta bosques o utiliza las granjas comunitarias, y colabora construyendo puentes y caminos señalizados con Supplementaries."]}];
+    const ADDON_CATEGORIES = ["Construcción","Decoración","Agricultura","Animales","Exploración","Mapas","Física","Rendimiento","Interfaz","MineColonies","Calidad de vida"];
+    let appState = null;
+    let activeAddonCategory = 'Todas';
+    let updateBannerPostponed = false;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes || 0);
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function switchTab(tab) {
+      ['inicio','modpack','addons','novedades','ajustes'].forEach((t) => {
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    async function loadState() {
+      appState = await window.yuyelight.getState();
+      const c = appState.config;
+      const p = appState.prefs;
+      const acc = appState.msAccount;
+      const addr = c.serverIp + ':' + (c.serverPort || '25565');
+      document.getElementById('rail-ver').textContent = c.launcherVersion || '1.2.0';
+      document.getElementById('hero-meta').textContent = 'Minecraft ' + c.minecraftVersion + ' | ' + c.loader + ' ' + c.loaderVersion;
+      document.getElementById('dock-instance').textContent = c.serverName + '-' + c.packVersion;
+      document.getElementById('dock-specs').textContent = 'Java 21 | ' + appState.mods.length + ' mods | ' + p.ramGb + ' GB';
+      document.getElementById('launcher-modpack-versions').textContent = 'Launcher v' + (c.launcherVersion || '1.2.0') + ' · Modpack v' + c.packVersion;
+      document.getElementById('server-ip-text').textContent = addr;
+      document.getElementById('ram-range').value = p.ramGb;
+      document.getElementById('ram-label').textContent = p.ramGb + ' GB';
+      document.getElementById('autoconnect-chk').checked = p.autoConnectServer !== false;
+      document.getElementById('autoupdate-chk').checked = p.autoUpdateEnabled !== false;
+      document.getElementById('gh-owner-input').value = p.githubOwner || '';
+      document.getElementById('gh-repo-input').value = p.githubRepo || '';
+      document.getElementById('mp-url-input').value = p.modpackManifestUrl || '';
+      document.getElementById('ch-stable-btn').classList.toggle('active', p.updateChannel !== 'beta');
+      document.getElementById('ch-beta-btn').classList.toggle('active', p.updateChannel === 'beta');
+
+      document.getElementById('dock-account').textContent = acc ? ('Microsoft · ' + acc.name) : 'Cuenta Microsoft · Inicia sesión al jugar';
+      document.getElementById('ms-account-status').textContent = acc ? ('Conectado como ' + acc.name) : 'No iniciada (se abrirá al pulsar Jugar)';
+      document.getElementById('ms-logout-btn').style.display = acc ? 'inline-block' : 'none';
+      document.getElementById('ms-storage-note').textContent = appState.safeStorageAvailable
+        ? 'Credenciales cifradas con Electron safeStorage (sin texto plano)'
+        : 'safeStorage no disponible en este equipo (sesión solo en memoria RAM)';
+
+      renderMods();
+      renderModpackBackups();
+      renderAddonCategories();
+      renderAddons();
+      renderNews();
+      renderUpdater(appState.updater);
+    }
+
+    function renderUpdater(u) {
+      if (!u) return;
+      const distLabel = u.distribution === 'portable' ? 'Portable x64 (actualización manual asistida)' : 'NSIS por usuario (electron-updater)';
+      document.getElementById('upd-settings-summary').textContent =
+        'Launcher v' + escapeHtml(u.currentVersion) + ' · Canal ' + escapeHtml(u.channel) + ' · ' + distLabel;
+      document.getElementById('upd-settings-msg').textContent = u.message || '';
+      document.getElementById('upd-last-check').textContent =
+        'Última comprobación: ' + (u.lastCheckedAt ? new Date(u.lastCheckedAt).toLocaleString('es-ES') : 'sin comprobar todavía');
+
+      const histEl = document.getElementById('upd-history-list');
+      const hist = u.history || [];
+      histEl.innerHTML = hist.length === 0
+        ? 'Sin actualizaciones registradas todavía.'
+        : hist.slice(0, 6).map((h) =>
+            '<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05);">' +
+              '<span class="mono" style="color:#e5c57f;">' + escapeHtml(h.fromVersion) + ' → ' + escapeHtml(h.toVersion) + '</span> · ' +
+              '<span>' + escapeHtml(h.status) + '</span> · ' +
+              '<span style="color:#a79ab9;">' + escapeHtml(h.summary || '') + '</span>' +
+            '</div>'
+          ).join('');
+
+      const banner = document.getElementById('update-banner');
+      const showBanner = !updateBannerPostponed && ['available', 'downloading', 'verifying', 'downloaded'].includes(u.status);
+      banner.classList.toggle('visible', showBanner);
+      if (showBanner) {
+        document.getElementById('upd-banner-title').textContent = 'Yuyelight ' + (u.availableVersion || '');
+        document.getElementById('upd-banner-notes').textContent = u.releaseNotes || u.message || '';
+        document.getElementById('upd-download-btn').style.display = u.status === 'available' ? 'inline-block' : 'none';
+        document.getElementById('upd-cancel-btn').style.display = u.status === 'downloading' ? 'inline-block' : 'none';
+        document.getElementById('upd-install-btn').style.display = u.status === 'downloaded' ? 'inline-block' : 'none';
+        const showBar = u.status === 'downloading' || u.status === 'verifying' || u.status === 'downloaded';
+        document.getElementById('upd-banner-bar-wrap').style.display = showBar ? 'block' : 'none';
+        document.getElementById('upd-banner-msg').textContent = u.message || '';
+        document.getElementById('upd-banner-pct').textContent = (u.downloadPercent || 0) + '%';
+        document.getElementById('upd-banner-fill').style.width = (u.downloadPercent || 0) + '%';
+      }
+    }
+
+    function postponeUpdateBanner() {
+      updateBannerPostponed = true;
+      document.getElementById('update-banner').classList.remove('visible');
+    }
+
+    async function handleCheckUpdates() {
+      updateBannerPostponed = false;
+      const btn = document.getElementById('upd-check-btn');
+      btn.disabled = true;
+      btn.textContent = 'Comprobando...';
+      try {
+        const res = await window.yuyelight.checkUpdates();
+        renderUpdater(res);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buscar actualizaciones';
+      }
+    }
+
+    async function handleDownloadUpdate() {
+      const res = await window.yuyelight.downloadUpdate();
+      renderUpdater(res);
+    }
+
+    async function handleCancelUpdate() {
+      const res = await window.yuyelight.cancelUpdateDownload();
+      renderUpdater(res);
+    }
+
+    async function handleInstallUpdate() {
+      const res = await window.yuyelight.installUpdateNow();
+      if (!res.ok && res.error) {
+        document.getElementById('upd-banner-notes').textContent = res.error;
+      }
+    }
+
+    async function setUpdateChannel(ch) {
+      document.getElementById('ch-stable-btn').classList.toggle('active', ch === 'stable');
+      document.getElementById('ch-beta-btn').classList.toggle('active', ch === 'beta');
+      const res = await window.yuyelight.saveUpdaterSettings({ channel: ch });
+      renderUpdater(res);
+    }
+
+    async function persistUpdaterSettings() {
+      const res = await window.yuyelight.saveUpdaterSettings({
+        autoUpdateEnabled: document.getElementById('autoupdate-chk').checked,
+        githubOwner: document.getElementById('gh-owner-input').value.trim(),
+        githubRepo: document.getElementById('gh-repo-input').value.trim(),
+        modpackManifestUrl: document.getElementById('mp-url-input').value.trim(),
+      });
+      renderUpdater(res);
+    }
+
+    async function handleMsLogin() {
+      await window.yuyelight.loginMicrosoft();
+      await loadState();
+    }
+
+    async function handleMsLogout() {
+      await window.yuyelight.logoutMicrosoft();
+      await loadState();
+    }
+
+    async function persistPrefs() {
+      await window.yuyelight.savePrefs({
+        ramGb: Number(document.getElementById('ram-range').value),
+        autoConnectServer: document.getElementById('autoconnect-chk').checked,
+      });
+      await loadState();
+    }
+
+    function renderMods() {
+      const el = document.getElementById('mods-list');
+      const sum = appState.modpackSummary || { verifiedCount: 0, totalCount: appState.mods.length, packVersion: '1.0.0', extraFiles: [] };
+      const extraNote = sum.extraFiles && sum.extraFiles.length > 0 ? ' · ' + sum.extraFiles.length + ' .jar extra' : '';
+      document.getElementById('mods-summary').textContent =
+        'Homestead Colonies v' + sum.packVersion + ' · ' + sum.verifiedCount + '/' + sum.totalCount + ' mods verificados SHA-1' + extraNote;
+
+      el.innerHTML = appState.mods.map((m) => {
+        const badgeColor = m.verified ? '#22c55e' : m.status === 'missing' ? '#e5c57f' : '#f87171';
+        const badgeText = m.verified ? 'Verificado SHA-1' : m.status === 'missing' ? 'Se instalará al jugar' : 'Se reparará al jugar';
+        const sideLabel = m.side === 'client' ? 'Solo cliente' : 'Cliente y servidor';
+        const depLabel = m.isDependency ? ' · Dependencia' : (m.dependencies && m.dependencies.length ? ' · Req: ' + m.dependencies.join(', ') : '');
+        return '<div class="list-row">' +
+          '<div><strong>' + escapeHtml(m.name) + '</strong> <span class="mono" style="font-size:11px; color:#8a7f9b;">v' + escapeHtml(m.version || '') + ' · ' + sideLabel + escapeHtml(depLabel) + '</span><div style="font-size:12px; color:#9d90b2; margin-top:2px;">' + escapeHtml(m.description || '') + '</div></div>' +
+          '<span class="mono" style="font-size:11px; color:' + badgeColor + '; flex-shrink:0;">' + badgeText + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderModpackBackups() {
+      const el = document.getElementById('mp-backups-list');
+      const list = appState.modpackBackups || [];
+      if (list.length === 0) {
+        el.textContent = 'Todavía no hay copias de seguridad anteriores.';
+        return;
+      }
+      el.innerHTML = list.map((b) =>
+        '<div class="list-row">' +
+          '<div><strong class="mono" style="color:#faf6ee;">v' + escapeHtml(b.fromVersion) + '</strong> <span class="mono" style="font-size:11px; color:#8a7f9b;">· ' + b.copiedFiles + ' mods · ' + escapeHtml(new Date(b.createdAt).toLocaleString('es-ES')) + '</span></div>' +
+          '<button class="btn-ghost" onclick="handleRestoreBackup(\'' + escapeHtml(b.backupId) + '\')">Restaurar</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    async function handleRepairModpack() {
+      const btn = document.getElementById('mp-repair-btn');
+      const panel = document.getElementById('mp-update-panel');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      try {
+        const res = await window.yuyelight.repairModpack();
+        panel.style.display = 'block';
+        if (res && res.ok && res.summary) {
+          panel.innerHTML =
+            '<div style="font-size:12px; color:#22c55e;">Integridad comprobada: ' +
+            res.summary.verifiedCount + '/' + res.summary.totalCount +
+            ' mods oficiales de Homestead Colonies v' + escapeHtml(res.summary.packVersion) +
+            ' verificados por SHA-1. Tus mundos y configuraciones se mantienen intactos.</div>';
+        } else if (res && res.error) {
+          panel.innerHTML = '<div style="font-size:12px; color:#f87171;">' + escapeHtml(res.error) + '</div>';
+        }
+        await loadState();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verificar / Reparar 26 mods';
+      }
+    }
+
+    async function handleCheckModpackUpdate() {
+      const panel = document.getElementById('mp-update-panel');
+      panel.style.display = 'block';
+      panel.innerHTML = '<div class="mono" style="font-size:12px; color:#e5c57f;">Comprobando manifiesto del modpack...</div>';
+      const res = await window.yuyelight.checkModpackUpdate();
+      if (!res.ok) {
+        panel.innerHTML = '<div style="color:#f87171; font-size:12px;">' + escapeHtml(res.error) + '</div>';
+        return;
+      }
+      if (!res.configured || res.usingLocalManifest) {
+        panel.innerHTML = '<div style="font-size:12px; color:#22c55e;">' + escapeHtml(res.message) + '</div>';
+        return;
+      }
+      if (!res.updateAvailable) {
+        panel.innerHTML = '<div style="font-size:12px; color:#22c55e;">Homestead Colonies v' + escapeHtml(res.currentVersion) + ' está actualizado (sin cambios pendientes).</div>';
+        return;
+      }
+      const d = res.diff;
+      const changesCount = d.added.length + d.updated.length + d.removed.length;
+      panel.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">' +
+          '<div>' +
+            '<div class="kicker" style="color:#e5c57f;">Nueva versión del modpack disponible</div>' +
+            '<div class="serif" style="font-size:20px;">Homestead Colonies v' + escapeHtml(res.currentVersion) + ' → v' + escapeHtml(res.targetVersion) + '</div>' +
+            '<div class="mono" style="font-size:11px; color:#c8bdd9; margin-top:6px;">Cambios: ' + changesCount + ' mods (' + d.added.length + ' nuevos, ' + d.updated.length + ' actualizados, ' + d.removed.length + ' eliminados) · Descarga diferencial: ' + formatBytes(d.totalDownloadBytes) + '</div>' +
+            (d.affectedDependencies.length ? '<div class="mono" style="font-size:11px; color:#e5c57f; margin-top:4px;">Dependencias afectadas: ' + escapeHtml(d.affectedDependencies.join(', ')) + '</div>' : '') +
+          '</div>' +
+          '<button class="btn-gold" onclick="handleApplyModpackUpdate()">Crear copia y actualizar</button>' +
+        '</div>';
+    }
+
+    async function handleApplyModpackUpdate() {
+      const panel = document.getElementById('mp-update-panel');
+      panel.innerHTML = '<div class="mono" style="font-size:12px; color:#e5c57f;">Creando copia de seguridad y descargando únicamente los mods modificados...</div>';
+      const res = await window.yuyelight.applyModpackUpdate();
+      if (res.ok) {
+        panel.innerHTML = '<div style="font-size:12px; color:#22c55e;">Modpack actualizado a v' + escapeHtml(res.packVersion) + ' (' + res.downloadedCount + ' descargados, ' + res.skippedCount + ' conservados sin descargar).</div>';
+      } else {
+        panel.innerHTML = '<div style="font-size:12px; color:#f87171;">Error actualizando modpack' + (res.rolledBack ? ' (revertido automáticamente a la versión anterior)' : '') + ': ' + escapeHtml(res.error) + '</div>';
+      }
+      await loadState();
+    }
+
+    async function handleRestoreBackup(backupId) {
+      const res = await window.yuyelight.restoreModpackBackup(backupId);
+      const panel = document.getElementById('mp-update-panel');
+      panel.style.display = 'block';
+      panel.innerHTML = res.ok
+        ? '<div style="font-size:12px; color:#22c55e;">Versión v' + escapeHtml(res.restoredVersion) + ' restaurada correctamente conservando tus mundos y configuraciones.</div>'
+        : '<div style="font-size:12px; color:#f87171;">' + escapeHtml(res.error) + '</div>';
+      await loadState();
+    }
+
+    function renderAddonCategories() {
+      const el = document.getElementById('addons-cats');
+      const cats = ['Todas', ...ADDON_CATEGORIES];
+      el.innerHTML = cats.map((cat) =>
+        '<button class="cat-btn ' + (activeAddonCategory === cat ? 'active' : '') + '" onclick="selectAddonCategory(\'' + escapeHtml(cat) + '\')">' + escapeHtml(cat) + '</button>'
+      ).join('');
+    }
+
+    function selectAddonCategory(cat) {
+      activeAddonCategory = cat;
+      renderAddonCategories();
+      renderAddons();
+    }
+
+    function renderAddons() {
+      const grid = document.getElementById('addons-grid');
+      const query = (document.getElementById('addons-search').value || '').trim().toLowerCase();
+      const items = (appState.addons || []).filter((a) => {
+        if (activeAddonCategory !== 'Todas' && a.category !== activeAddonCategory) return false;
+        if (query && !(a.name + ' ' + a.author + ' ' + a.description).toLowerCase().includes(query)) return false;
+        return true;
+      });
+      if (items.length === 0) {
+        grid.innerHTML = '<div class="panel" style="grid-column:1/-1; color:#9d90b2; font-size:13px;">No hay addons que coincidan con este filtro.</div>';
+        return;
+      }
+      grid.innerHTML = items.map((a) => {
+        const compat = a.compatibility || { compatible: true, reasons: [] };
+        const deps = (a.dependencies && a.dependencies.length) ? a.dependencies.join(', ') : 'Ninguna';
+        const statusColor = a.installed ? '#22c55e' : compat.compatible ? '#9d90b2' : '#f87171';
+        const statusText = a.installed ? 'Instalado' : compat.compatible ? 'No instalado' : 'Incompatible';
+        const btnHtml = a.installed
+          ? '<button class="btn-ghost" onclick="handleUninstallAddon(\'' + escapeHtml(a.id) + '\')">Desinstalar</button>'
+          : '<button class="btn-gold" ' + (compat.compatible ? '' : 'disabled') + ' onclick="handleInstallAddon(\'' + escapeHtml(a.id) + '\')">Instalar</button>';
+        return '<div class="addon-card">' +
+          '<div>' +
+            '<div class="addon-head">' +
+              '<img class="addon-thumb" src="' + escapeHtml(a.imageUrl) + '" alt="' + escapeHtml(a.name) + '" />' +
+              '<div style="flex:1; min-width:0;">' +
+                '<div style="display:flex; justify-content:space-between; gap:8px; align-items:baseline;">' +
+                  '<strong style="font-size:14px;">' + escapeHtml(a.name) + '</strong>' +
+                  '<span class="mono" style="font-size:10px; color:' + statusColor + ';">' + statusText + '</span>' +
+                '</div>' +
+                '<div class="mono" style="font-size:10px; color:#e5c57f; margin-top:2px;">' + escapeHtml(a.category) + ' · v' + escapeHtml(a.version) + ' · ' + escapeHtml(a.author) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<p style="font-size:12px; color:#c8bdd9; line-height:1.5; margin-top:10px;">' + escapeHtml(a.description) + '</p>' +
+            '<div class="mono" style="font-size:10px; color:#8a7f9b; margin-top:10px; line-height:1.6;">' +
+              'Compatibilidad: ' + escapeHtml(a.compatibilityLabel) + '<br />' +
+              'Dependencias: ' + escapeHtml(deps) + ' · Tamaño: ' + formatBytes(a.sizeBytes) + ' · Origen: ' + escapeHtml(a.source) +
+            '</div>' +
+            (!compat.compatible ? '<div style="font-size:11px; color:#f87171; margin-top:6px;">' + escapeHtml(compat.reasons.join(' ')) + '</div>' : '') +
+          '</div>' +
+          '<div style="display:flex; justify-content:flex-end;">' + btnHtml + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function handleInstallAddon(addonId) {
+      const fb = document.getElementById('addons-feedback');
+      fb.style.display = 'block';
+      fb.style.color = '#e5c57f';
+      fb.textContent = 'Verificando compatibilidad e instalando addon...';
+      const res = await window.yuyelight.installOptionalAddon(addonId);
+      if (res.ok) {
+        fb.style.color = '#22c55e';
+        fb.textContent = 'Addon instalado correctamente sin modificar los 26 mods oficiales.';
+      } else {
+        fb.style.color = '#f87171';
+        fb.textContent = res.error || 'No se pudo instalar el addon.';
+      }
+      await loadState();
+    }
+
+    async function handleUninstallAddon(addonId) {
+      const fb = document.getElementById('addons-feedback');
+      fb.style.display = 'block';
+      const res = await window.yuyelight.uninstallOptionalAddon(addonId);
+      fb.style.color = res.ok ? '#22c55e' : '#f87171';
+      fb.textContent = res.ok ? 'Addon desinstalado correctamente.' : (res.error || 'No se pudo desinstalar.');
+      await loadState();
+    }
+
+    function renderNews() {
+      document.getElementById('home-news-list').innerHTML = NEWS.slice(0, 3).map((n) =>
+        '<div class="list-row" style="cursor:pointer;" onclick="switchTab(\'novedades\')">' +
+          '<span><span class="mono" style="font-size:11px; color:#8a7f9b; margin-right:12px;">' + escapeHtml(n.dateLabel) + '</span>' + escapeHtml(n.title) + '</span>' +
+          '<span style="color:#e5c57f;">↗</span>' +
+        '</div>'
+      ).join('');
+      document.getElementById('full-news-list').innerHTML = NEWS.map((n) =>
+        '<div style="padding:16px 0; border-bottom:1px solid rgba(255,255,255,0.06);">' +
+          '<div class="mono" style="font-size:11px; color:#e5c57f;">' + escapeHtml(n.dateLabel) + ' · ' + escapeHtml(n.category) + '</div>' +
+          '<h3 class="serif" style="font-size:22px; margin:6px 0 10px;">' + escapeHtml(n.title) + '</h3>' +
+          n.body.map((p) => '<p style="font-size:14px; color:#d8cfe4; line-height:1.65; margin-bottom:8px;">' + escapeHtml(p) + '</p>').join('') +
+        '</div>'
+      ).join('');
+    }
+
+    async function runDiag() {
+      const btn = document.getElementById('diag-btn');
+      const out = document.getElementById('diag-results');
+      btn.disabled = true;
+      btn.textContent = 'Comprobando...';
+      out.textContent = 'Analizando Java 21, safeStorage, NeoForge, 26 mods SHA-1 y conexión TCP...';
+      try {
+        const res = await window.yuyelight.runDiagnostics();
+        out.innerHTML = (res.checks || []).map((c) => {
+          const color = c.status === 'ok' ? '#22c55e' : c.status === 'warn' ? '#e5c57f' : '#f87171';
+          const tag = c.status === 'ok' ? 'OK' : c.status === 'warn' ? 'AVISO' : 'ERROR';
+          return '<div class="diag-item">' +
+            '<div><div style="font-weight:600; color:#faf6ee;">' + escapeHtml(c.label) + '</div><div style="color:#9d90b2; margin-top:2px;">' + escapeHtml(c.detail) + '</div></div>' +
+            '<span class="mono" style="font-size:11px; color:' + color + '; flex-shrink:0;">' + tag + '</span>' +
+          '</div>';
+        }).join('');
+      } catch (err) {
+        out.textContent = 'Error ejecutando diagnóstico: ' + (err && err.message ? err.message : err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ejecutar diagnóstico';
+      }
+    }
+
+    async function copyIp() {
+      const txt = document.getElementById('server-ip-text').textContent;
+      await navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('copy-ip-btn');
+      btn.textContent = 'Copiada';
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 1800);
+    }
+
+    async function handleLaunch() {
+      const btn = document.getElementById('play-btn');
+      btn.disabled = true;
+      btn.textContent = 'INICIANDO...';
+      document.getElementById('progress-box').classList.add('visible');
+      const res = await window.yuyelight.launchGame();
+      if (!res.ok) {
+        btn.disabled = false;
+        btn.textContent = 'JUGAR ▶';
+      }
+      await loadState();
+    }
+
+    window.yuyelight.onProgress((p) => {
+      const box = document.getElementById('progress-box');
+      box.classList.add('visible');
+      document.getElementById('prog-stage').textContent = p.stage;
+      document.getElementById('prog-detail').textContent = p.detail || '';
+      document.getElementById('prog-pct').textContent = p.percent + '%';
+      document.getElementById('prog-fill').style.width = p.percent + '%';
+      const btn = document.getElementById('play-btn');
+      if (p.status === 'idle' || p.status === 'error') {
+        btn.disabled = false;
+        btn.textContent = 'JUGAR ▶';
+      } else if (p.status === 'launched') {
+        btn.textContent = 'JUGANDO';
+      }
+    });
+
+    window.yuyelight.onUpdateStatus((status) => {
+      renderUpdater(status);
+    });
+
+    loadState();
+  </script>
+</body>
+</html>

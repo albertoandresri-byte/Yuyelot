@@ -444,9 +444,11 @@ function loadPrefs() {
     autoConnectServer: PACK_CONFIG.autoConnectServer !== false,
     updateChannel: UPDATER_FILE_CONFIG.channel === 'beta' ? 'beta' : 'stable',
     autoUpdateEnabled: UPDATER_FILE_CONFIG.autoUpdateEnabled !== false,
-    githubOwner: UPDATER_FILE_CONFIG.githubOwner || '',
-    githubRepo: UPDATER_FILE_CONFIG.githubRepo || '',
-    modpackManifestUrl: UPDATER_FILE_CONFIG.modpackManifestUrl || '',
+    githubOwner: UPDATER_FILE_CONFIG.githubOwner || 'albertoandresri-byte',
+    githubRepo: UPDATER_FILE_CONFIG.githubRepo || 'yuyelot',
+    modpackManifestUrl:
+      UPDATER_FILE_CONFIG.modpackManifestUrl ||
+      'https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json',
   };
   try {
     if (fs.existsSync(PREFS_FILE)) {
@@ -458,10 +460,16 @@ function loadPrefs() {
         updateChannel: parsed.updateChannel === 'beta' ? 'beta' : defaults.updateChannel,
         autoUpdateEnabled:
           parsed.autoUpdateEnabled != null ? Boolean(parsed.autoUpdateEnabled) : defaults.autoUpdateEnabled,
-        githubOwner: typeof parsed.githubOwner === 'string' ? parsed.githubOwner.trim() : defaults.githubOwner,
-        githubRepo: typeof parsed.githubRepo === 'string' ? parsed.githubRepo.trim() : defaults.githubRepo,
+        githubOwner:
+          typeof parsed.githubOwner === 'string' && parsed.githubOwner.trim()
+            ? parsed.githubOwner.trim()
+            : defaults.githubOwner,
+        githubRepo:
+          typeof parsed.githubRepo === 'string' && parsed.githubRepo.trim()
+            ? parsed.githubRepo.trim()
+            : defaults.githubRepo,
         modpackManifestUrl:
-          typeof parsed.modpackManifestUrl === 'string'
+          typeof parsed.modpackManifestUrl === 'string' && parsed.modpackManifestUrl.trim()
             ? parsed.modpackManifestUrl.trim()
             : defaults.modpackManifestUrl,
       };
@@ -1713,10 +1721,19 @@ ipcMain.handle('verify-modpack', () => {
 });
 
 ipcMain.handle('repair-modpack', async () => {
+  if (isGameRunning()) {
+    return { ok: false, error: 'Cierra Minecraft antes de verificar o reparar los mods.' };
+  }
   try {
     await syncAllModsAndConfigs();
-    sendProgress('Modpack verificado', 'Todos los mods oficiales están verificados (SHA-1).', 100, 'idle');
-    return { ok: true, summary: verifyModpackManifest() };
+    const summary = verifyModpackManifest();
+    sendProgress(
+      'Modpack verificado',
+      summary.verifiedCount + '/' + summary.totalCount + ' mods oficiales verificados (SHA-1) desde config/pack.json.',
+      100,
+      'idle'
+    );
+    return { ok: true, summary };
   } catch (err) {
     const msg = classifyLaunchError(err);
     sendProgress('Error reparando modpack', msg, 0, 'error');
@@ -1729,11 +1746,22 @@ ipcMain.handle('check-modpack-update', async (_event, customUrl) => {
   const manifestUrl = String(customUrl || prefs.modpackManifestUrl || UPDATER_FILE_CONFIG.modpackManifestUrl || '').trim();
   const currentManifest = getEffectivePackManifest();
   if (!manifestUrl) {
+    const summary = verifyModpackManifest();
     return {
       ok: true,
       configured: false,
+      usingLocalManifest: true,
+      updateAvailable: false,
       currentVersion: currentManifest.packVersion,
-      message: 'Homestead Colonies ' + currentManifest.packVersion + ' (manifiesto remoto no configurado).',
+      summary,
+      message:
+        'Usando manifiesto local config/pack.json — Homestead Colonies v' +
+        currentManifest.packVersion +
+        ' (' +
+        summary.verifiedCount +
+        '/' +
+        summary.totalCount +
+        ' mods verificados SHA-1).',
     };
   }
   try {
@@ -1755,7 +1783,27 @@ ipcMain.handle('check-modpack-update', async (_event, customUrl) => {
       diff,
     };
   } catch (err) {
-    return { ok: false, error: err && err.message ? err.message : String(err) };
+    const errMsg = err && err.message ? err.message : String(err);
+    if (/HTTP 404/i.test(errMsg)) {
+      const summary = verifyModpackManifest();
+      return {
+        ok: true,
+        configured: true,
+        usingLocalManifest: true,
+        updateAvailable: false,
+        currentVersion: currentManifest.packVersion,
+        summary,
+        message:
+          'Usando manifiesto local config/pack.json (v' +
+          currentManifest.packVersion +
+          ') hasta que modpack-manifest.json esté publicado en main (' +
+          summary.verifiedCount +
+          '/' +
+          summary.totalCount +
+          ' mods verificados SHA-1).',
+      };
+    }
+    return { ok: false, error: errMsg };
   }
 });
 
@@ -2446,8 +2494,8 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
                   </div>
                 </div>
                 <div class="field">
-                  <label>Manifiesto remoto del modpack (HTTPS opcional)</label>
-                  <input id="mp-url-input" class="text-input mono" placeholder="https://.../modpack-manifest.json" onchange="persistUpdaterSettings()" />
+                  <label>Manifiesto remoto del modpack (HTTPS opcional — vacío usa config/pack.json local)</label>
+                  <input id="mp-url-input" class="text-input mono" placeholder="Vacío intencionadamente (manifiesto local config/pack.json)" onchange="persistUpdaterSettings()" />
                 </div>
                 <div id="upd-last-check" class="mono" style="font-size:10px; color:#8a7f9b; margin-bottom:10px;">Última comprobación: pendiente</div>
                 <div style="border-top:1px solid var(--border); padding-top:10px;">
@@ -2686,10 +2734,21 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
 
     async function handleRepairModpack() {
       const btn = document.getElementById('mp-repair-btn');
+      const panel = document.getElementById('mp-update-panel');
       btn.disabled = true;
       btn.textContent = 'Verificando...';
       try {
-        await window.yuyelight.repairModpack();
+        const res = await window.yuyelight.repairModpack();
+        panel.style.display = 'block';
+        if (res && res.ok && res.summary) {
+          panel.innerHTML =
+            '<div style="font-size:12px; color:#22c55e;">Integridad comprobada: ' +
+            res.summary.verifiedCount + '/' + res.summary.totalCount +
+            ' mods oficiales de Homestead Colonies v' + escapeHtml(res.summary.packVersion) +
+            ' verificados por SHA-1. Tus mundos y configuraciones se mantienen intactos.</div>';
+        } else if (res && res.error) {
+          panel.innerHTML = '<div style="font-size:12px; color:#f87171;">' + escapeHtml(res.error) + '</div>';
+        }
         await loadState();
       } finally {
         btn.disabled = false;
@@ -2700,14 +2759,14 @@ function buildDesktopIndexHtml(config: ServerConfig, news: ColonyNewsPost[]): st
     async function handleCheckModpackUpdate() {
       const panel = document.getElementById('mp-update-panel');
       panel.style.display = 'block';
-      panel.innerHTML = '<div class="mono" style="font-size:12px; color:#e5c57f;">Consultando manifiesto del modpack...</div>';
+      panel.innerHTML = '<div class="mono" style="font-size:12px; color:#e5c57f;">Comprobando manifiesto del modpack...</div>';
       const res = await window.yuyelight.checkModpackUpdate();
       if (!res.ok) {
         panel.innerHTML = '<div style="color:#f87171; font-size:12px;">' + escapeHtml(res.error) + '</div>';
         return;
       }
-      if (!res.configured) {
-        panel.innerHTML = '<div style="font-size:12px; color:#c8bdd9;">' + escapeHtml(res.message) + ' Configura la URL HTTPS del manifiesto en Ajustes para habilitar actualizaciones remotas del modpack.</div>';
+      if (!res.configured || res.usingLocalManifest) {
+        panel.innerHTML = '<div style="font-size:12px; color:#22c55e;">' + escapeHtml(res.message) + '</div>';
         return;
       }
       if (!res.updateAvailable) {
@@ -3098,10 +3157,11 @@ export function createDesktopLauncherZip(
   zip.file(
     '.env.example',
     [
-      'YUYELIGHT_GH_OWNER=',
-      'YUYELIGHT_GH_REPO=',
+      'YUYELIGHT_GH_OWNER=albertoandresri-byte',
+      'YUYELIGHT_GH_REPO=yuyelot',
       'YUYELIGHT_UPDATE_CHANNEL=stable',
-      'YUYELIGHT_MODPACK_MANIFEST_URL=',
+      '# Manifiesto remoto HTTPS oficial del modpack (respaldo automático en config/pack.json)',
+      'YUYELIGHT_MODPACK_MANIFEST_URL=https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json',
       '',
     ].join('\n')
   );
@@ -3147,11 +3207,14 @@ export function createDesktopLauncherZip(
 
   const updaterJson = {
     provider: 'github',
-    githubOwner: (config.githubOwner || '').trim(),
-    githubRepo: (config.githubRepo || '').trim(),
+    githubOwner: (config.githubOwner || 'albertoandresri-byte').trim(),
+    githubRepo: (config.githubRepo || 'yuyelot').trim(),
     channel: config.updateChannel === 'beta' ? 'beta' : 'stable',
     autoUpdateEnabled: config.autoUpdateEnabled !== false,
-    modpackManifestUrl: (config.modpackManifestUrl || '').trim(),
+    modpackManifestUrl: (
+      config.modpackManifestUrl ||
+      'https://raw.githubusercontent.com/albertoandresri-byte/Yuyelot/main/modpack-manifest.json'
+    ).trim(),
   };
   zip.file('config/updater.json', JSON.stringify(updaterJson, null, 2));
   zip.file('config/addons-catalog.json', JSON.stringify(OPTIONAL_ADDONS_CATALOG, null, 2));

@@ -98,7 +98,15 @@ export function loadServerConfig(): ServerConfig {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
     if (!raw) return DEFAULT_SERVER_CONFIG;
     const parsed = JSON.parse(raw) as Partial<ServerConfig>;
-    return { ...DEFAULT_SERVER_CONFIG, ...parsed, authMode: 'microsoft' };
+    return {
+      ...DEFAULT_SERVER_CONFIG,
+      ...parsed,
+      githubOwner: parsed.githubOwner?.trim() || DEFAULT_SERVER_CONFIG.githubOwner,
+      githubRepo: parsed.githubRepo?.trim() || DEFAULT_SERVER_CONFIG.githubRepo,
+      modpackManifestUrl:
+        parsed.modpackManifestUrl?.trim() || DEFAULT_SERVER_CONFIG.modpackManifestUrl,
+      authMode: 'microsoft',
+    };
   } catch {
     return DEFAULT_SERVER_CONFIG;
   }
