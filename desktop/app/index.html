@@ -790,12 +790,12 @@
             '</div>' +
             '<p style="font-size:12px; color:#c8bdd9; line-height:1.5; margin-top:10px;">' + escapeHtml(a.description) + '</p>' +
             '<div class="mono" style="font-size:10px; color:#8a7f9b; margin-top:10px; line-height:1.6;">' +
-              'Compatibilidad: ' + escapeHtml(a.compatibilityLabel) + '<br />' +
-              'Dependencias: ' + escapeHtml(deps) + ' · Tamaño: ' + formatBytes(a.sizeBytes) + ' · Origen: ' + escapeHtml(a.source) +
+              'Compatibilidad: MC ' + escapeHtml(a.minecraftVersion || '1.21.1') + ' · ' + escapeHtml(a.loader || 'NeoForge') + ' ' + escapeHtml(a.minLoaderVersion || '21.1.0') + '+<br />' +
+              'Dependencias: ' + escapeHtml(deps) + ' · Tamaño: ' + formatBytes(a.sizeBytes) + ' · Proveedor: ' + escapeHtml(a.sourceName || a.provider || 'Modrinth') +
             '</div>' +
             (!compat.compatible ? '<div style="font-size:11px; color:#f87171; margin-top:6px;">' + escapeHtml(compat.reasons.join(' ')) + '</div>' : '') +
           '</div>' +
-          '<div style="display:flex; justify-content:flex-end;">' + btnHtml + '</div>' +
+          '<div style="display:flex; justify-content:flex-end; gap:8px;">' + btnHtml + '</div>' +
         '</div>';
       }).join('');
     }
@@ -804,16 +804,20 @@
       const fb = document.getElementById('addons-feedback');
       fb.style.display = 'block';
       fb.style.color = '#e5c57f';
-      fb.textContent = 'Verificando compatibilidad e instalando addon...';
+      fb.innerHTML = 'Resolviendo enlace oficial y verificando integridad SHA-1/SHA-512... <button class="btn-ghost" style="margin-left:8px; padding:4px 10px;" onclick="handleCancelAddonDownload()">Cancelar</button>';
       const res = await window.yuyelight.installOptionalAddon(addonId);
       if (res.ok) {
         fb.style.color = '#22c55e';
-        fb.textContent = 'Addon instalado correctamente sin modificar los 26 mods oficiales.';
+        fb.textContent = 'Instalado y verificado (' + escapeHtml(res.provider || '') + '): ' + escapeHtml(res.fileName || '') + ' (' + formatBytes(res.sizeBytes || 0) + ') sin modificar los 26 mods oficiales.';
       } else {
         fb.style.color = '#f87171';
         fb.textContent = res.error || 'No se pudo instalar el addon.';
       }
       await loadState();
+    }
+
+    async function handleCancelAddonDownload() {
+      await window.yuyelight.cancelAddonDownload();
     }
 
     async function handleUninstallAddon(addonId) {

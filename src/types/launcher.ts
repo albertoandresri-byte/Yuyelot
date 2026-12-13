@@ -61,6 +61,9 @@ export interface AddonEntry {
   addedAt: string;
 }
 
+export type AddonProvider = 'modrinth' | 'curseforge';
+export type AddonProjectType = 'mod' | 'resourcepack';
+
 export interface OptionalAddonEntry {
   id: string;
   name: string;
@@ -78,9 +81,15 @@ export interface OptionalAddonEntry {
   incompatibleWith?: string[];
   sizeBytes: number;
   fileName: string;
+  provider: AddonProvider;
+  projectType?: AddonProjectType;
+  modrinthProjectId?: string;
+  modrinthSlug?: string;
+  curseForgeProjectId?: number;
+  curseForgeFileId?: number;
   sourceName: string;
   sourceUrl: string;
-  downloadUrl: string;
+  downloadUrl?: string;
   sha1?: string;
   sha512?: string;
 }

@@ -12,6 +12,7 @@ const { Auth } = require('msmc');
 const updaterCore = require('./updaterCore.cjs');
 const modpackCore = require('./modpackCore.cjs');
 const addonsCore = require('./addonsCore.cjs');
+const downloadEngine = require('./downloadEngine.cjs');
 
 let electronAutoUpdater = null;
 try {
@@ -511,78 +512,18 @@ function fetchJson(url, redirects = 0) {
   });
 }
 
-function downloadFileToTemp(url, tmpPath, redirects = 0) {
-  return new Promise((resolve, reject) => {
-    if (redirects > 8) return reject(new Error('[CONEXIÓN] Demasiadas redirecciones al descargar ' + url));
-    const client = url.startsWith('https') ? https : http;
-    const req = client.get(
-      url,
-      { headers: { 'User-Agent': 'YuyelightLauncher/1.0' } },
-      (res) => {
-        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-          res.resume();
-          const nextUrl = new URL(res.headers.location, url).toString();
-          return resolve(downloadFileToTemp(nextUrl, tmpPath, redirects + 1));
-        }
-        if (res.statusCode !== 200) {
-          res.resume();
-          return reject(new Error('[CONEXIÓN] HTTP ' + res.statusCode + ' descargando ' + path.basename(tmpPath)));
-        }
-        ensureDir(path.dirname(tmpPath));
-        const out = fs.createWriteStream(tmpPath);
-        res.pipe(out);
-        out.on('finish', () => {
-          out.close(() => resolve());
-        });
-        out.on('error', (err) => {
-          try { fs.unlinkSync(tmpPath); } catch {}
-          reject(err);
-        });
-      }
-    );
-    req.setTimeout(45000, () => {
-      req.destroy(new Error('[CONEXIÓN] Tiempo agotado descargando ' + path.basename(tmpPath)));
-    });
-    req.on('error', (err) => {
-      try { fs.unlinkSync(tmpPath); } catch {}
-      reject(err);
-    });
+async function downloadAndVerifyFile(url, destPath, expected = {}, retries = 3, options = {}) {
+  return downloadEngine.downloadFileSafe({
+    url,
+    destPath,
+    expected,
+    provider: options.provider || 'HTTPS',
+    fileName: options.fileName || path.basename(destPath),
+    signal: options.signal,
+    onProgress: options.onProgress,
+    retries,
+    allowLocalhostForTests: Boolean(options.allowLocalhostForTests),
   });
-}
-
-async function downloadAndVerifyFile(url, destPath, expected = {}, retries = 3) {
-  const existingCheck = verifyFileIntegrity(destPath, expected);
-  if (existingCheck.ok) {
-    return { skipped: true };
-  }
-
-  let lastErr;
-  const tmpPath = destPath + '.part.' + process.pid + '.' + Date.now();
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      await downloadFileToTemp(url, tmpPath);
-      const check = verifyFileIntegrity(tmpPath, expected);
-      if (!check.ok) {
-        try { fs.unlinkSync(tmpPath); } catch {}
-        throw new Error(
-          '[INTEGRIDAD] Falló la verificación (' +
-            check.reason +
-            ') para ' +
-            path.basename(destPath)
-        );
-      }
-      ensureDir(path.dirname(destPath));
-      fs.renameSync(tmpPath, destPath);
-      return { skipped: false };
-    } catch (err) {
-      try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch {}
-      lastErr = err;
-      if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 450 * attempt));
-      }
-    }
-  }
-  throw lastErr;
 }
 
 async function runPool(items, concurrency, worker) {
@@ -1724,27 +1665,104 @@ ipcMain.handle('restore-modpack-backup', (_event, backupId) => {
   }
 });
 
+let activeAddonAbort = null;
+
 ipcMain.handle('get-addons-catalog', () => {
   return addonsCore.listAddonsWithStatus(INSTANCE_DIR, ADDONS_CATALOG, getEffectivePackManifest());
 });
 
-ipcMain.handle('install-optional-addon', async (_event, addonId) => {
+ipcMain.handle('search-addons', async (_event, payload = {}) => {
+  const provider = String(payload.provider || 'modrinth').toLowerCase();
+  const query = String(payload.query || '').trim();
+  const pack = getEffectivePackManifest();
+  try {
+    if (provider === 'curseforge') {
+      const items = await downloadEngine.searchCurseForgeAddons({
+        query,
+        minecraftVersion: pack.minecraftVersion || '1.21.1',
+        proxyBaseUrl: UPDATER_FILE_CONFIG.curseForgeProxyUrl || process.env.YUYELIGHT_CURSEFORGE_PROXY_URL || '',
+      });
+      return { ok: true, provider: 'curseforge', items };
+    }
+    const items = await downloadEngine.searchModrinthAddons({
+      query,
+      minecraftVersion: pack.minecraftVersion || '1.21.1',
+      loader: pack.loader || 'NeoForge',
+    });
+    return { ok: true, provider: 'modrinth', items };
+  } catch (err) {
+    return {
+      ok: false,
+      provider: (err && err.provider) || provider,
+      statusCode: (err && err.statusCode) || null,
+      probableCause: (err && err.probableCause) || null,
+      error: err && err.message ? err.message : String(err),
+    };
+  }
+});
+
+ipcMain.handle('cancel-addon-download', () => {
+  if (activeAddonAbort) {
+    activeAddonAbort.abort();
+    activeAddonAbort = null;
+    return { ok: true, cancelled: true };
+  }
+  return { ok: true, cancelled: false };
+});
+
+ipcMain.handle('install-optional-addon', async (_event, addonOrId) => {
   if (isGameRunning()) {
     return { ok: false, error: 'Cierra Minecraft antes de instalar un addon.' };
   }
-  const addon = ADDONS_CATALOG.find((a) => a.id === addonId);
+  const addon =
+    typeof addonOrId === 'string'
+      ? ADDONS_CATALOG.find((a) => a.id === addonOrId)
+      : addonOrId && typeof addonOrId === 'object'
+        ? addonOrId
+        : null;
   if (!addon) {
     return { ok: false, error: 'Addon no encontrado en el catálogo.' };
   }
+  if (activeAddonAbort) {
+    try { activeAddonAbort.abort(); } catch {}
+  }
+  activeAddonAbort = new AbortController();
   try {
-    return await addonsCore.installOptionalAddon({
+    const res = await addonsCore.installOptionalAddon({
       instanceDir: INSTANCE_DIR,
       addon,
       packConfig: getEffectivePackManifest(),
-      downloadAndVerifyFn: (url, dest, expected) => downloadAndVerifyFile(url, dest, expected),
+      downloadEngine,
+      resolverOptions: {
+        curseForgeProxyUrl:
+          UPDATER_FILE_CONFIG.curseForgeProxyUrl || process.env.YUYELIGHT_CURSEFORGE_PROXY_URL || '',
+      },
+      signal: activeAddonAbort.signal,
+      onProgress: ({ percent, resumed }) => {
+        sendProgress(
+          'Descargando addon: ' + addon.name,
+          (resumed ? 'Reanudando descarga segura (' : 'Verificando descarga segura (') + percent + '%)',
+          percent,
+          'running'
+        );
+      },
     });
+    sendProgress('Addon instalado', res.name + ' v' + res.version + ' verificado.', 100, 'idle');
+    return res;
   } catch (err) {
-    return { ok: false, error: err && err.message ? err.message : String(err) };
+    const msg = err && err.message ? err.message : String(err);
+    sendProgress('Error instalando addon', msg, 0, 'error');
+    return {
+      ok: false,
+      provider: (err && err.provider) || addon.provider || null,
+      fileName: (err && err.fileName) || addon.fileName || null,
+      statusCode: (err && err.statusCode) || null,
+      probableCause: (err && err.probableCause) || null,
+      cancelled: Boolean(err && err.cancelled),
+      error: msg,
+    };
+  } finally {
+    activeAddonAbort = null;
   }
 });
 

@@ -83,6 +83,7 @@ jobs:
         run: |
           node --check electron/main.cjs
           node --check electron/preload.cjs
+          node --check electron/downloadEngine.cjs
           node --check electron/updaterCore.cjs
           node --check electron/modpackCore.cjs
           node --check electron/addonsCore.cjs

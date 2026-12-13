@@ -1,0 +1,116 @@
+name: Yuyelight Windows Release (NSIS + Portable)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Canal de compilación o publicación (stable o beta)'
+        required: true
+        default: 'stable'
+        type: choice
+        options:
+          - stable
+          - beta
+      publish_release:
+        description: 'Publicar en GitHub Releases (desmarcar para compilar y probar antes en Windows)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Resolve desktop directory, repository metadata and publish mode
+        id: meta
+        shell: pwsh
+        run: |
+          if (Test-Path "desktop/package.json") {
+            echo "app_dir=desktop" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "app_dir=." >> $env:GITHUB_OUTPUT
+          }
+          $parts = "$env:GITHUB_REPOSITORY".Split("/")
+          echo "owner=$($parts[0])" >> $env:GITHUB_OUTPUT
+          echo "repo=$($parts[1])" >> $env:GITHUB_OUTPUT
+          $isTag = "$env:GITHUB_REF_TYPE" -eq "tag"
+          $isBeta = ($env:GITHUB_REF_NAME -match "-beta|-rc|-alpha") -or ("${{ inputs.channel }}" -eq "beta")
+          $shouldPublish = $isTag -or ("${{ inputs.publish_release }}" -eq "true")
+          if ($isBeta) {
+            echo "channel=beta" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "channel=stable" >> $env:GITHUB_OUTPUT
+          }
+          if ($shouldPublish) {
+            echo "should_publish=true" >> $env:GITHUB_OUTPUT
+            if ($isBeta) {
+              echo "build_script=publish:beta" >> $env:GITHUB_OUTPUT
+            } else {
+              echo "build_script=publish:stable" >> $env:GITHUB_OUTPUT
+            }
+          } else {
+            echo "should_publish=false" >> $env:GITHUB_OUTPUT
+            echo "build_script=dist:win" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Install desktop dependencies
+        working-directory: ${{ steps.meta.outputs.app_dir }}
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Verify desktop syntax and 26-mod Homestead Colonies manifest
+        working-directory: ${{ steps.meta.outputs.app_dir }}
+        shell: pwsh
+        run: |
+          node --check electron/main.cjs
+          node --check electron/preload.cjs
+          node --check electron/downloadEngine.cjs
+          node --check electron/updaterCore.cjs
+          node --check electron/modpackCore.cjs
+          node --check electron/addonsCore.cjs
+          node --check electron-builder.config.cjs
+          node -e "const p=require('./config/pack.json'); if(p.minecraftVersion!=='1.21.1'||p.loader!=='NeoForge'||p.loaderVersion!=='21.1.268'||p.mods.length!==26){throw new Error('Manifiesto local inválido');} for(const m of p.mods){if(!/^[a-f0-9]{40}$/i.test(m.sha1||'')) throw new Error('SHA-1 inválido: '+m.name);} console.log('OK: 26 mods verificados en config/pack.json');"
+
+      - name: Build NSIS per-user + Portable x64 (and publish only on tag or explicit confirmation)
+        working-directory: ${{ steps.meta.outputs.app_dir }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YUYELIGHT_GH_OWNER: ${{ steps.meta.outputs.owner }}
+          YUYELIGHT_GH_REPO: ${{ steps.meta.outputs.repo }}
+          YUYELIGHT_UPDATE_CHANNEL: ${{ steps.meta.outputs.channel }}
+        run: npm run ${{ steps.meta.outputs.build_script }}
+
+      - name: Verify NSIS, Portable and updater metadata artifacts
+        working-directory: ${{ steps.meta.outputs.app_dir }}
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path dist | Select-Object Name, Length
+          $setup = Get-ChildItem -Path dist -Filter "*Setup*.exe"
+          $portable = Get-ChildItem -Path dist -Filter "*Portable*.exe"
+          if (-not $setup) { throw "No se generó el instalador Windows NSIS (.exe)." }
+          if (-not $portable) { throw "No se generó el ejecutable Windows Portable (.exe)." }
+          if (-not (Test-Path "dist/latest.yml") -and -not (Test-Path "dist/beta.yml")) {
+            throw "No se generó latest.yml ni beta.yml para electron-updater."
+          }
+
+      - name: Upload Windows artifacts for verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuyelight-windows-${{ steps.meta.outputs.channel }}
+          path: |
+            ${{ steps.meta.outputs.app_dir }}/dist/*.exe
+            ${{ steps.meta.outputs.app_dir }}/dist/*.yml
+            ${{ steps.meta.outputs.app_dir }}/dist/*.blockmap
